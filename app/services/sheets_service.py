@@ -1,8 +1,8 @@
 import requests
 from app.core.config import settings
-import logging
+from ..core import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SheetsService:

@@ -3,9 +3,9 @@ from app.services.dynamodb_service import DynamoDBService
 from app.services.slack_service import SlackService
 from app.ui.blocks import BlockBuilder
 from app.core.config import settings
-import logging
+from ..core import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def register_actions(app: App):

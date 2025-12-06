@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from slack_bolt import App
 from slack_bolt.adapter.fastapi import SlackRequestHandler
@@ -7,10 +8,19 @@ from app.handlers.commands import handle_dayoff_command
 from app.handlers.actions import register_actions
 from app.handlers.views import register_views
 from app.handlers.interactivity import register_interactivity
+from .core import get_logger
+import logging
 
-# Initialize Bolt App
+logger = get_logger(__name__)
+
+# Create a logger for Slack Bolt - set to WARNING to reduce verbosity
+slack_logger = get_logger("slack_bolt", loglevel=logging.WARNING)
+
+# Initialize Bolt App with custom logger
 slack_app = App(
-    token=settings.SLACK_BOT_TOKEN, signing_secret=settings.SLACK_SIGNING_SECRET
+    token=settings.SLACK_BOT_TOKEN,
+    signing_secret=settings.SLACK_SIGNING_SECRET,
+    logger=slack_logger
 )
 
 # Register Handlers
@@ -21,20 +31,13 @@ register_actions(slack_app)
 register_interactivity(slack_app)
 register_views(slack_app)
 
-# Initialize FastAPI
-api = FastAPI()
-handler = SlackRequestHandler(slack_app)
 
-
-@api.on_event("startup")
-async def startup_event():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
     if settings.SLACK_APP_TOKEN:
         # Start Socket Mode in background
         handler_socket = SocketModeHandler(slack_app, settings.SLACK_APP_TOKEN)
-        # We need to run connect() in a way that doesn't block FastAPI
-        # SocketModeHandler.connect() is blocking. Use connect_async() if available or run in thread.
-        # Bolt 1.x SocketModeHandler usually isn't async native.
-        # But we can use loop.run_in_executor
         from threading import Thread
 
         def run_socket_mode():
@@ -42,7 +45,17 @@ async def startup_event():
 
         thread = Thread(target=run_socket_mode, daemon=True)
         thread.start()
-        print("⚡ Socket Mode started!")
+        logger.info("⚡ Socket Mode started!")
+    
+    yield
+    
+    # Shutdown (if needed in the future)
+    logger.info("Shutting down...")
+
+
+# Initialize FastAPI
+api = FastAPI(lifespan=lifespan)
+handler = SlackRequestHandler(slack_app)
 
 
 @api.post("/slack/events")
