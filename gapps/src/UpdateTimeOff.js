@@ -35,15 +35,15 @@ function syncRequest(data) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // 1. Get User Name from Mapping Sheet
-    var mapSheet = ss.getSheetByName("Mapping");
-    if (!mapSheet) throw new Error("Sheet 'Mapping' not found. Please create it with Col A=SlackID, Col B=FullName");
+    var mapSheet = ss.getSheetByName("Define category");
+    if (!mapSheet) throw new Error("Sheet 'Define category' not found. Please create it with Col A=SlackID, Col B=FullName");
 
-    var mapData = mapSheet.getDataRange().getValues(); // [ [SlackID, Name], ... ]
+    var mapData = mapSheet.getRange(1, 8, mapSheet.getLastRow(), 3).getValues(); // Col H=FullName, Col I=ShortName (not used here), Col J=SlackID
     var userName = null;
     // Assuming Row 1 is header
     for (var i = 1; i < mapData.length; i++) {
-        if (mapData[i][0] == data.created_by) {
-            userName = mapData[i][1];
+        if (mapData[i][2] == data.created_by) {
+            userName = mapData[i][0];
             break;
         }
     }
@@ -92,7 +92,9 @@ function syncRequest(data) {
     // Iterate through request range
     for (var d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
         var day = d.getDay();
-        if (day == 0 || day == 6) continue; // Skip weekends
+        if (day == 0 || day == 6) {
+            throw new Error("Cannot update weekends: " + d.toDateString() + " is a " + (day == 0 ? "Sunday" : "Saturday"));
+        }
 
         // Find matching column
         var colIndex = -1;
@@ -122,8 +124,8 @@ function updateCell(sheet, row, col, data) {
     var cell = sheet.getRange(row, col);
 
     if (data.type == "wfh") {
-        // Green background for WFH
-        cell.setBackground("#00ff00");
+        // Dark green background for WFH
+        cell.setBackground("#274e13");
     } else if (data.type == "leave") {
         // Determine negative value
         var val = -8;
