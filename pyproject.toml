@@ -11,6 +11,8 @@ dependencies = [
     "pydantic-settings>=2.12.0",
     "slack-bolt>=1.27.0",
     "requests>=2.31.0",
+    "gspread>=6.0.0",
+    "google-auth>=2.0.0",
 ]
 
 [tool.ruff]
@@ -103,3 +105,8 @@ docstring-code-format = false
 # This only has an effect when the `docstring-code-format` setting is
 # enabled.
 docstring-code-line-length = "dynamic"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]

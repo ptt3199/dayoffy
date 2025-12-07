@@ -33,8 +33,18 @@
         "times": {}
     },
     "message_refs": {
-        "employee_ts": "1234.5678",
-        "manager_ts": "9876.5432"
+        "employee_dm": {
+            "ts": "1234.5678",
+            "channel": "C123456"
+        },
+        "manager_dm": {
+            "ts": "9876.5432",
+            "channel": "C987654"
+        },
+        "channel": {
+            "ts": "1111.2222",
+            "channel": "C111111"
+        }
     },
     "sync_status": "pending",
     "created_at": "2023-10-20T10:00:00Z",
