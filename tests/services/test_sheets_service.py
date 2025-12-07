@@ -1,9 +1,10 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
+from app.core import settings
+
 # Import the service to test
 from app.services.sheets_service import SheetsService
-from app.core import settings
 
 
 class TestSheetsService(unittest.TestCase):
