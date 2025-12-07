@@ -1,12 +1,13 @@
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Literal
-from datetime import datetime
 import uuid
+from datetime import datetime
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
 
 
 class RequestMetaData(BaseModel):
     leave_type: Literal["full_day", "morning", "afternoon", "custom"] = "full_day"
-    times: Dict[str, str] = Field(
+    times: dict[str, str] = Field(
         default_factory=dict
     )  # {"start": "09:00", "end": "12:00"}
 

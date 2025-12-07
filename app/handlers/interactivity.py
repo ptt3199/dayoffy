@@ -1,5 +1,6 @@
 from slack_bolt import App
-from app.ui.modals import ModalBuilder
+
+from ..ui.modals import ModalBuilder
 
 
 def register_interactivity(app: App):

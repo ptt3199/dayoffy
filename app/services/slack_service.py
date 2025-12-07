@@ -1,7 +1,7 @@
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
-from app.core.config import settings
-from ..core import get_logger
+
+from ..core import get_logger, settings
 
 logger = get_logger(__name__)
 

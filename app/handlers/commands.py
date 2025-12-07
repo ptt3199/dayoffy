@@ -1,9 +1,11 @@
 from datetime import datetime, timedelta
+
 from slack_bolt import Ack
-from app.ui.modals import ModalBuilder
-from app.models.request import RequestModel
-from app.services.dynamodb_service import DynamoDBService
-from app.core.config import settings
+
+from ..core import settings
+from ..models.request import RequestModel
+from ..services.dynamodb_service import DynamoDBService
+from ..ui.modals import ModalBuilder
 
 # Simple argument parser: [type] [date] [reason]
 # "leave tomorrow sick"

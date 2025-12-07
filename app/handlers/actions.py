@@ -1,9 +1,10 @@
 from slack_bolt import App
-from app.services.dynamodb_service import DynamoDBService
-from app.services.slack_service import SlackService
-from app.ui.blocks import BlockBuilder
-from app.core.config import settings
-from ..core import get_logger
+
+from ..core import get_logger, settings
+from ..services.dynamodb_service import DynamoDBService
+from ..services.sheets_service import SheetsService
+from ..services.slack_service import SlackService
+from ..ui.blocks import BlockBuilder
 
 logger = get_logger(__name__)
 
@@ -122,3 +123,8 @@ def process_action(req_id, status):
         )
         if ts and ch:
             db.update_message_refs(req_id, {"channel": {"ts": ts, "channel": ch}})
+
+    # Sync to Google Sheets
+    if status == "approved":
+        logger.info(f"Syncing approved request {req_id} to Google Sheets")
+        SheetsService.sync_request(req)

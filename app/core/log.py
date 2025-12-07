@@ -1,6 +1,7 @@
 import logging
 import sys
 
+
 def get_logger(name: str, loglevel: int = logging.DEBUG) -> logging.Logger:
     """Return a configured logger with both console and file output.
 
@@ -15,13 +16,14 @@ def get_logger(name: str, loglevel: int = logging.DEBUG) -> logging.Logger:
     logger.propagate = True
 
     formatter = logging.Formatter(
-        "%(asctime)s [%(levelname)s] %(name)s:%(funcName)s - %(message)s", 
-        datefmt='%Y-%m-%d %H:%M:%S'
+        "%(asctime)s [%(levelname)s] %(name)s:%(funcName)s - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
     # Add console handler if not present
     has_stdout_stream = any(
-        isinstance(h, logging.StreamHandler) and getattr(h, "stream", None) is sys.stdout
+        isinstance(h, logging.StreamHandler)
+        and getattr(h, "stream", None) is sys.stdout
         for h in logger.handlers
     )
 

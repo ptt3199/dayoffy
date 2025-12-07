@@ -1,15 +1,16 @@
+import logging
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from slack_bolt import App
 from slack_bolt.adapter.fastapi import SlackRequestHandler
 from slack_bolt.adapter.socket_mode import SocketModeHandler
-from app.core.config import settings
-from app.handlers.commands import handle_dayoff_command
-from app.handlers.actions import register_actions
-from app.handlers.views import register_views
-from app.handlers.interactivity import register_interactivity
-from .core import get_logger
-import logging
+
+from .core import get_logger, settings
+from .handlers.actions import register_actions
+from .handlers.commands import handle_dayoff_command
+from .handlers.interactivity import register_interactivity
+from .handlers.views import register_views
 
 logger = get_logger(__name__)
 
@@ -20,7 +21,7 @@ slack_logger = get_logger("slack_bolt", loglevel=logging.WARNING)
 slack_app = App(
     token=settings.SLACK_BOT_TOKEN,
     signing_secret=settings.SLACK_SIGNING_SECRET,
-    logger=slack_logger
+    logger=slack_logger,
 )
 
 # Register Handlers
@@ -46,9 +47,9 @@ async def lifespan(app: FastAPI):
         thread = Thread(target=run_socket_mode, daemon=True)
         thread.start()
         logger.info("⚡ Socket Mode started!")
-    
+
     yield
-    
+
     # Shutdown (if needed in the future)
     logger.info("Shutting down...")
 

@@ -1,9 +1,11 @@
-import boto3
-from boto3.dynamodb.conditions import Key, Attr
-from app.core.config import settings
-from app.models.request import RequestModel
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+
+import boto3
+from boto3.dynamodb.conditions import Attr, Key
+
+from ..core import settings
+from ..models import RequestModel
 
 
 class DynamoDBService:
