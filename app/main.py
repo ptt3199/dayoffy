@@ -25,8 +25,8 @@ slack_app = App(
 )
 
 # Register Handlers
-slack_app.command("/dayoff")(handle_dayoff_command)
-slack_app.command("/offy")(handle_dayoff_command)
+# Register Handlers
+slack_app.command(settings.SLACK_COMMAND)(handle_dayoff_command)
 register_actions(slack_app)
 
 register_interactivity(slack_app)

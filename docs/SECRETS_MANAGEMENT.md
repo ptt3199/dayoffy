@@ -17,8 +17,6 @@ The application expects the following keys in the secret JSON:
   "SLACK_BOT_TOKEN": "xoxb-...",
   "SLACK_APP_TOKEN": "xapp-...",
   "SLACK_SIGNING_SECRET": "...",
-  "GAS_WEB_APP_URL": "(REMOVED - No longer used)",
-  "GAS_SECRET": "(REMOVED - No longer used)",
   "GOOGLE_SHEET_ID": "1abc...",
   "GOOGLE_SHEETS_CREDENTIALS_JSON": "{\"type\": \"service_account\", ...}"
 }
@@ -33,7 +31,7 @@ Replace the values in the JSON string with your actual staging credentials.
 ```bash
 aws secretsmanager put-secret-value \
     --secret-id dayoffy/staging/app-config \
-    --secret-string '{"SLACK_BOT_TOKEN":"REPLACE_ME","SLACK_APP_TOKEN":"REPLACE_ME","SLACK_SIGNING_SECRET":"REPLACE_ME","GOOGLE_SHEET_ID":"REPLACE_ME","GOOGLE_SHEETS_CREDENTIALS_JSON":"REPLACE_ME_ESCAPED_JSON"}' \
+    --secret-string '{"SLACK_BOT_TOKEN":"REPLACE_ME","SLACK_SIGNING_SECRET":"REPLACE_ME","GOOGLE_SHEET_ID":"REPLACE_ME","GOOGLE_SHEETS_CREDENTIALS_JSON":"REPLACE_ME_ESCAPED_JSON"}' \
     --region us-east-1
 ```
 
@@ -45,7 +43,7 @@ Replace the values in the JSON string with your actual production credentials.
 ```bash
 aws secretsmanager put-secret-value \
     --secret-id dayoffy/prod/app-config \
-    --secret-string '{"SLACK_BOT_TOKEN":"REPLACE_ME","SLACK_APP_TOKEN":"REPLACE_ME","SLACK_SIGNING_SECRET":"REPLACE_ME","GAS_WEB_APP_URL":"https://script.google.com/...","GAS_SECRET":"REPLACE_ME"}' \
+    --secret-string '{"SLACK_BOT_TOKEN":"REPLACE_ME","SLACK_SIGNING_SECRET":"REPLACE_ME","GOOGLE_SHEET_ID":"REPLACE_ME","GOOGLE_SHEETS_CREDENTIALS_JSON":"REPLACE_ME_ESCAPED_JSON"}' \
     --region us-east-1
 ```
 

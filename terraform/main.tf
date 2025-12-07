@@ -108,11 +108,10 @@ resource "aws_secretsmanager_secret" "app_config_prod" {
 resource "aws_secretsmanager_secret_version" "app_config_prod_val" {
   secret_id = aws_secretsmanager_secret.app_config_prod.id
   secret_string = jsonencode({
-    SLACK_BOT_TOKEN      = "CHANGEME"
-    SLACK_APP_TOKEN      = "CHANGEME"
-    SLACK_SIGNING_SECRET = "CHANGEME"
-    GAS_WEB_APP_URL      = "CHANGEME"
-    GAS_SECRET           = "CHANGEME"
+    SLACK_BOT_TOKEN                = "CHANGEME"
+    SLACK_SIGNING_SECRET           = "CHANGEME",
+    GOOGLE_SHEET_ID                = "CHANGEME",
+    GOOGLE_SHEETS_CREDENTIALS_JSON = "CHANGEME"
   })
 
   lifecycle {
@@ -128,11 +127,10 @@ resource "aws_secretsmanager_secret" "app_config_staging" {
 resource "aws_secretsmanager_secret_version" "app_config_staging_val" {
   secret_id = aws_secretsmanager_secret.app_config_staging.id
   secret_string = jsonencode({
-    SLACK_BOT_TOKEN      = "CHANGEME"
-    SLACK_APP_TOKEN      = "CHANGEME"
-    SLACK_SIGNING_SECRET = "CHANGEME"
-    GAS_WEB_APP_URL      = "CHANGEME"
-    GAS_SECRET           = "CHANGEME"
+    SLACK_BOT_TOKEN                = "CHANGEME"
+    SLACK_SIGNING_SECRET           = "CHANGEME",
+    GOOGLE_SHEET_ID                = "CHANGEME",
+    GOOGLE_SHEETS_CREDENTIALS_JSON = "CHANGEME"
   })
 
   lifecycle {
@@ -256,13 +254,10 @@ resource "aws_apprunner_service" "service_staging" {
           DYNAMODB_TABLE          = aws_dynamodb_table.requests_staging.name
           SLACK_REPORT_CHANNEL_ID = "C0996UKEGMU"
           SLACK_MANAGER_ID        = "U0944QQVD9B"
+          SLACK_COMMAND           = "/offy-test"
         }
         runtime_environment_secrets = {
-          SLACK_BOT_TOKEN      = "${aws_secretsmanager_secret.app_config_staging.arn}:SLACK_BOT_TOKEN::"
-          SLACK_APP_TOKEN      = "${aws_secretsmanager_secret.app_config_staging.arn}:SLACK_APP_TOKEN::"
-          SLACK_SIGNING_SECRET = "${aws_secretsmanager_secret.app_config_staging.arn}:SLACK_SIGNING_SECRET::"
-          GAS_WEB_APP_URL      = "${aws_secretsmanager_secret.app_config_staging.arn}:GAS_WEB_APP_URL::"
-          GAS_SECRET           = "${aws_secretsmanager_secret.app_config_staging.arn}:GAS_SECRET::"
+          APP_CONFIG = aws_secretsmanager_secret.app_config_staging.arn
         }
       }
     }
@@ -301,11 +296,7 @@ resource "aws_apprunner_service" "service_prod" {
           SLACK_MANAGER_ID        = "U0809Q6LT6W"
         }
         runtime_environment_secrets = {
-          SLACK_BOT_TOKEN      = "${aws_secretsmanager_secret.app_config_prod.arn}:SLACK_BOT_TOKEN::"
-          SLACK_APP_TOKEN      = "${aws_secretsmanager_secret.app_config_prod.arn}:SLACK_APP_TOKEN::"
-          SLACK_SIGNING_SECRET = "${aws_secretsmanager_secret.app_config_prod.arn}:SLACK_SIGNING_SECRET::"
-          GAS_WEB_APP_URL      = "${aws_secretsmanager_secret.app_config_prod.arn}:GAS_WEB_APP_URL::"
-          GAS_SECRET           = "${aws_secretsmanager_secret.app_config_prod.arn}:GAS_SECRET::"
+          APP_CONFIG = aws_secretsmanager_secret.app_config_prod.arn
         }
       }
     }
