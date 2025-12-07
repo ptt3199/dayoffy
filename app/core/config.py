@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     GAS_WEB_APP_URL: Optional[str] = None
     GAS_SECRET: Optional[str] = None
 
+    GOOGLE_SHEETS_CREDENTIALS_JSON: Optional[str] = None
+    GOOGLE_SHEETS_CREDENTIALS_FILE: Optional[str] = None
+    GOOGLE_SHEET_ID: Optional[str] = None
+
     SLACK_REPORT_CHANNEL_ID: Optional[str] = None
     SLACK_MANAGER_ID: Optional[str] = None
 
