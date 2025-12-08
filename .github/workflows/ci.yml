@@ -9,5 +9,6 @@ on:
 jobs:
   validate:
     uses: ./.github/workflows/reusable-ci.yml
+    with:
+      environment_name: 'Staging'
     secrets: inherit
-    environment: Staging

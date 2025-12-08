@@ -7,6 +7,10 @@ on:
         required: false
         type: string
         default: '3.12'
+      environment_name:
+        required: false
+        type: string
+        description: 'GitHub Environment to use'
     secrets:
       GOOGLE_SHEETS_CREDENTIALS_JSON:
         required: false
@@ -17,6 +21,7 @@ jobs:
   test:
     name: Test
     runs-on: self-hosted
+    environment: ${{ inputs.environment_name }}
     
     steps:
       - name: Checkout code

@@ -7,8 +7,9 @@ on:
 jobs:
   ci-check:
     uses: ./.github/workflows/reusable-ci.yml
+    with:
+      environment_name: 'Staging'
     secrets: inherit
-    environment: Staging
 
   build:
     needs: ci-check
