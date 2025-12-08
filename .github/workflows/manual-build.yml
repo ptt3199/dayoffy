@@ -1,0 +1,43 @@
+name: Manual Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Version tag format: YYYYMMDD-SHORT_SHA (e.g. 20231208-a1b2c3d)'
+        required: true
+        type: string
+      service_name:
+        description: 'Service Name'
+        required: true
+        default: 'dayoffy-app'
+        type: string
+      ecr_repository:
+        description: 'ECR Repository'
+        required: true
+        default: 'dayoffy-repo'
+        type: string
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.parse.outputs.sha }}
+    steps:
+      - name: Parse SHA from tag
+        id: parse
+        run: |
+          TAG="${{ inputs.version_tag }}"
+          # Extract everything after the last hyphen
+          SHA=${TAG##*-}
+          echo "Extracted SHA: $SHA"
+          echo "sha=$SHA" >> $GITHUB_OUTPUT
+
+  build:
+    needs: setup
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      ref: ${{ needs.setup.outputs.sha }}
+      image_tag: ${{ inputs.version_tag }}
+      service_name: ${{ inputs.service_name }}
+      ecr_repository: ${{ inputs.ecr_repository }}

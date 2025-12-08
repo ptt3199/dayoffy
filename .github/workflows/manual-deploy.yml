@@ -1,0 +1,27 @@
+name: Manual Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image Tag to Deploy'
+        required: true
+        type: string
+      service_arn:
+        description: 'App Runner Service ARN or Name'
+        required: true
+        default: 'dayoffy-app-prod'
+        type: string
+      ecr_repository:
+        description: 'ECR Repository'
+        required: true
+        default: 'dayoffy-repo'
+        type: string
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      image_tag: ${{ inputs.image_tag }}
+      service_arn: ${{ inputs.service_arn }}
+      ecr_repository: ${{ inputs.ecr_repository }}
