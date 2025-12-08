@@ -3,6 +3,11 @@ name: CI
 on:
   pull_request:
     branches: [ "main" ]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
 
 jobs:
   validate:

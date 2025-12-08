@@ -239,16 +239,13 @@ resource "aws_apprunner_service" "service_staging" {
   service_name = "${var.project_name}-app-staging"
 
   source_configuration {
-    authentication_configuration {
-      access_role_arn = aws_iam_role.app_build_role.arn
-    }
-    auto_deployments_enabled = true
+    auto_deployments_enabled = false
 
     image_repository {
-      image_identifier      = "${aws_ecr_repository.app_repo.repository_url}:latest"
-      image_repository_type = "ECR"
+      image_identifier      = "public.ecr.aws/nginx/nginx:latest"
+      image_repository_type = "ECR_PUBLIC"
       image_configuration {
-        port = "8000"
+        port = "80"
         runtime_environment_variables = {
           ENVIRONMENT             = "staging"
           DYNAMODB_TABLE          = aws_dynamodb_table.requests_staging.name
@@ -279,16 +276,13 @@ resource "aws_apprunner_service" "service_prod" {
   service_name = "${var.project_name}-app-prod"
 
   source_configuration {
-    authentication_configuration {
-      access_role_arn = aws_iam_role.app_build_role.arn
-    }
-    auto_deployments_enabled = true
+    auto_deployments_enabled = false
 
     image_repository {
-      image_identifier      = "${aws_ecr_repository.app_repo.repository_url}:latest"
-      image_repository_type = "ECR"
+      image_identifier      = "public.ecr.aws/nginx/nginx:latest"
+      image_repository_type = "ECR_PUBLIC"
       image_configuration {
-        port = "8000"
+        port = "80"
         runtime_environment_variables = {
           ENVIRONMENT             = "production"
           DYNAMODB_TABLE          = aws_dynamodb_table.requests_prod.name

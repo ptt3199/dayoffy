@@ -72,9 +72,14 @@ def test_modal_submission_valid(
     assert req.type == "leave"
 
     # Verify Sheets Sync
-    print(f"DEBUG TEST: mock_sheets ID: {id(mock_sheets)}")
-    print(f"DEBUG TEST: mock_sheets.sync_request ID: {id(mock_sheets.sync_request)}")
-    print(f"DEBUG TEST: mock_sheets calls: {mock_sheets.mock_calls}")
+    # Bolt may process handlers asynchronously, so we poll for the call
+    import time
+
+    for _ in range(20):
+        if mock_sheets.sync_request.call_count >= 1:
+            break
+        time.sleep(0.1)
+
     mock_sheets.sync_request.assert_called_once()
 
 
