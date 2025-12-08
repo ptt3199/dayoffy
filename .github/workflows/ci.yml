@@ -8,7 +8,8 @@ on:
       - 'tests/**'
       - 'pyproject.toml'
       - 'uv.lock'
-      - '.github/workflows/**'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/reusable-ci.yml'
 
 jobs:
   validate:

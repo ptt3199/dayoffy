@@ -46,5 +46,5 @@ jobs:
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       image_tag: ${{ needs.build.outputs.image_tag }}
-      service_arn: 'dayoffy-app-prod'
+      service_name: 'dayoffy-app-staging'
       ecr_repository: 'dayoffy-repo'
