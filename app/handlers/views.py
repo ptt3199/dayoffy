@@ -1,7 +1,6 @@
-from datetime import datetime
-
 from slack_bolt import App
 
+from app.core import validators
 from app.core.config import settings
 from app.models.request import RequestModel
 from app.services.dynamodb_service import DynamoDBService
@@ -94,12 +93,24 @@ def register_views(app: App):
             if leave_type == "full_day":
                 start_date = values["start_date_block"]["start_date"]["selected_date"]
                 end_date = values["end_date_block"]["end_date"]["selected_date"]
-                if start_date > end_date:
-                    errors["end_date_block"] = "End date must be after start date"
+
+                # Validation
+                # start_date and end_date are strings "YYYY-MM-DD" from datepicker
+                if err := validators.validate_future_dates(start_date):
+                    errors["start_date_block"] = err
+                elif start_date > end_date:
+                    errors["end_date_block"] = "End date must be after start date."
+
+                # If checking weekend selection... Wait, user said "If Sat/Sun selected, allow but don't count".
+                # So no error for selecting weekends.
+
             else:  # hours
                 date_val = values["leave_date_block"]["leave_date"]["selected_date"]
                 start_date = date_val
                 end_date = date_val
+
+                if err := validators.validate_future_dates(start_date):
+                    errors["leave_date_block"] = err
 
                 # Determine times
                 if time_range == "morning":
@@ -109,8 +120,13 @@ def register_views(app: App):
                 elif time_range == "custom":
                     t_start = values["start_time_block"]["start_time"]["selected_time"]
                     t_end = values["end_time_block"]["end_time"]["selected_time"]
-                    if t_start >= t_end:
-                        errors["end_time_block"] = "End time must be after start time"
+
+                    if err := validators.validate_time_range(t_start, t_end):
+                        errors["end_time_block"] = err
+                        if "End time" not in err and "within" not in err:
+                            # Try to attribute correctly or just put on end_time_block
+                            pass
+
                     times = {"start": t_start, "end": t_end}
 
         elif req_type == "wfh":
@@ -118,7 +134,10 @@ def register_views(app: App):
                 "selected_date"
             ]
             end_date = values["wfh_end_date_block"]["wfh_end_date"]["selected_date"]
-            if start_date > end_date:
+
+            if err := validators.validate_future_dates(start_date):
+                errors["wfh_start_date_block"] = err
+            elif start_date > end_date:
                 errors["wfh_end_date_block"] = "End date must be after start date"
 
         if errors:
@@ -146,13 +165,10 @@ def register_views(app: App):
 
         # Calculate Duration
         total_days = 0.0
-        d1 = datetime.strptime(start_date, "%Y-%m-%d")
-        d2 = datetime.strptime(end_date, "%Y-%m-%d")
-        diff_days = (d2 - d1).days + 1
 
         if req_type == "leave":
             if leave_type == "full_day":
-                total_days = float(diff_days)
+                total_days = validators.calculate_leave_days(start_date, end_date)
             elif leave_type == "hours":
                 # If custom time >= 4 hours -> 0.5, else 0?
                 # Or just 0.5 for Morning/Afternoon
@@ -165,7 +181,7 @@ def register_views(app: App):
                     duration_hours = (h2 + m2 / 60) - (h1 + m1 / 60)
                     total_days = 0.5 if duration_hours >= 4 else 0.0  # Policy logic
         else:  # wfh
-            total_days = float(diff_days)
+            total_days = validators.calculate_wfh_days(start_date, end_date)
 
         ref_id = db.get_next_ref_id()
 
