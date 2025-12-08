@@ -14,7 +14,14 @@ def register_actions(app: App):
     def handle_approve(ack, body, action):
         ack()
         req_id = action["value"]
-        process_action(req_id, "approved")
+
+        # Extract note from input block if present
+        values = body.get("state", {}).get("values", {})
+        note = None
+        if "manager_note_block" in values:
+            note = values["manager_note_block"]["manager_note"]["value"]
+
+        process_action(req_id, "approved", note=note)
 
     @app.action("reject_request")
     def handle_reject(ack, body, action):
@@ -29,7 +36,7 @@ def register_actions(app: App):
         process_action(req_id, "cancelled")
 
 
-def process_action(req_id, status):
+def process_action(req_id, status, note=None):
     db = DynamoDBService()
     slack = SlackService()
 
@@ -42,8 +49,10 @@ def process_action(req_id, status):
         return  # Already done
 
     # Update DB
-    db.update_status(req_id, status)
+    db.update_status(req_id, status, manager_note=note)
     req["status"] = status  # Local update for UI rendering
+    if note:
+        req["manager_note"] = note
 
     logger.info(f"Processing action {status} for request {req_id} (was {old_status})")
 
