@@ -62,6 +62,19 @@ class BlockBuilder:
         # Actions if pending
         if request.get("status") == "pending":
             blocks.append(
+                {
+                    "type": "input",
+                    "block_id": "manager_note_block",
+                    "optional": True,
+                    "label": {"type": "plain_text", "text": "Manager Note (Optional)"},
+                    "element": {
+                        "type": "plain_text_input",
+                        "action_id": "manager_note",
+                        "multiline": True,
+                    },
+                }
+            )
+            blocks.append(
                 BlockBuilder.actions(
                     [
                         BlockBuilder.button(
@@ -99,6 +112,11 @@ class BlockBuilder:
                 f"*Dates:* {request.get('start_date')} to {request.get('end_date')}\n*Reason:* {request.get('reason')}"
             ),
         ]
+
+        if request.get("manager_note"):
+            blocks.append(
+                BlockBuilder.section(f"*Manager Note:* {request.get('manager_note')}")
+            )
 
         if request.get("status") in ["pending", "approved"]:
             blocks.append(

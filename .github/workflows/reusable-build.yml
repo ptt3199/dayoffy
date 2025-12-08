@@ -1,0 +1,72 @@
+name: Reusable Build
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+        description: 'Git reference to checkout and build'
+      image_tag:
+        required: true
+        type: string
+        description: 'Tag to apply to the image'
+      service_name:
+        required: true
+        type: string
+      ecr_repository:
+        required: true
+        type: string
+      aws_region:
+        required: false
+        type: string
+        default: 'ap-northeast-1'
+    outputs:
+      image_uri:
+        description: 'Full ECR image URI with tag'
+        value: ${{ jobs.build-and-push.outputs.image_uri }}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-push:
+    name: Build ${{ inputs.service_name }}
+    runs-on: self-hosted
+    outputs:
+      image_uri: ${{ steps.build.outputs.image_uri }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::460683868959:role/github-actions-role
+          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-region: ${{ inputs.aws_region }}
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      
+      - name: Build and push image
+        id: build
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ inputs.ecr_repository }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          IMAGE_URI=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          
+          echo "🔨 Building Docker image based on ${{ inputs.ref }}..."
+          docker build -t $IMAGE_URI .
+          
+          echo "⬆️ Pushing image: $IMAGE_URI"
+          docker push $IMAGE_URI
+          
+          echo "image_uri=$IMAGE_URI" >> $GITHUB_OUTPUT

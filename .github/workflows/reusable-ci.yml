@@ -1,0 +1,43 @@
+name: Reusable CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        required: false
+        type: string
+        default: '3.12'
+      environment_name:
+        required: false
+        type: string
+        description: 'GitHub Environment to use'
+    secrets:
+      GOOGLE_SHEETS_CREDENTIALS_JSON:
+        required: false
+      GOOGLE_SHEET_ID:
+        required: false
+
+jobs:
+  test:
+    name: Test
+    runs-on: self-hosted
+    environment: ${{ inputs.environment_name }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          python-version: ${{ inputs.python-version }}
+      
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+      
+      - name: Run tests
+        env:
+          GOOGLE_SHEETS_CREDENTIALS_JSON: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+        run: uv run pytest

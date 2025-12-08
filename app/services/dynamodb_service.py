@@ -31,15 +31,22 @@ class DynamoDBService:
         response = self.table.get_item(Key={"id": request_id})
         return response.get("Item")
 
-    def update_status(self, request_id: str, status: str):
+    def update_status(self, request_id: str, status: str, manager_note: str = None):
+        update_expr = "set #s = :s, updated_at = :u"
+        expr_attr_vals = {
+            ":s": status,
+            ":u": datetime.utcnow().isoformat(),
+        }
+
+        if manager_note:
+            update_expr += ", manager_note = :n"
+            expr_attr_vals[":n"] = manager_note
+
         self.table.update_item(
             Key={"id": request_id},
-            UpdateExpression="set #s = :s, updated_at = :u",
+            UpdateExpression=update_expr,
             ExpressionAttributeNames={"#s": "status"},
-            ExpressionAttributeValues={
-                ":s": status,
-                ":u": datetime.utcnow().isoformat(),
-            },
+            ExpressionAttributeValues=expr_attr_vals,
         )
 
     def update_message_refs(self, request_id: str, refs: dict):

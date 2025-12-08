@@ -2,7 +2,7 @@ import json
 from typing import Any, Optional
 
 from pydantic import model_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .log import get_logger
 
@@ -19,7 +19,9 @@ class Settings(BaseSettings):
     AWS_SECRET_ACCESS_KEY: Optional[str] = None
     AWS_DEFAULT_REGION: str = "ap-southeast-1"
 
-    DYNAMODB_ENDPOINT: Optional[str] = None  # None = use AWS, set to http://localhost:8000 for local
+    DYNAMODB_ENDPOINT: Optional[str] = (
+        None  # None = use AWS, set to http://localhost:8000 for local
+    )
     DYNAMODB_TABLE: str = "dayoffy_requests"
 
     GOOGLE_SHEETS_CREDENTIALS_JSON: Optional[str] = None
@@ -53,8 +55,7 @@ class Settings(BaseSettings):
                 logger.info("App config parsed successfully")
         return data
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 settings = Settings()

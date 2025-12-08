@@ -37,8 +37,9 @@ class RequestModel(BaseModel):
     meta_data: RequestMetaData = Field(default_factory=RequestMetaData)
     message_refs: MessageRefs = Field(default_factory=MessageRefs)
     sync_status: Literal["pending", "synced", "failed"] = "pending"
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    manager_note: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now().isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now().isoformat())
 
     def to_dynamodb_item(self):
         # Convert Pydantic model to a dict, handling nested models
