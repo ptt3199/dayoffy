@@ -1,57 +1,57 @@
-name: Release Prod
+# name: Release Prod
 
-on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release Version (e.g. v1.0.0)'
-        required: true
-        type: string
+# on:
+#   workflow_dispatch:
+#     inputs:
+#       version:
+#         description: 'Release Version (e.g. v1.0.0)'
+#         required: true
+#         type: string
 
-permissions:
-  id-token: write
-  contents: read
+# permissions:
+#   id-token: write
+#   contents: read
 
-jobs:
-  promote:
-    name: Promote Image
-    runs-on: self-hosted
-    outputs:
-      image_tag: ${{ inputs.version }}
+# jobs:
+#   promote:
+#     name: Promote Image
+#     runs-on: self-hosted
+#     outputs:
+#       image_tag: ${{ inputs.version }}
     
-    steps:
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::460683868959:role/jarvis-github-actions-role
-          aws-region: ap-southeast-1
+#     steps:
+#       - name: Configure AWS credentials
+#         uses: aws-actions/configure-aws-credentials@v4
+#         with:
+#           role-to-assume: arn:aws:iam::460683868959:role/jarvis-github-actions-role
+#           aws-region: ap-southeast-1
 
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+#       - name: Login to Amazon ECR
+#         id: login-ecr
+#         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Retag Latest as Version
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: dayoffy-repo
-          NEW_TAG: ${{ inputs.version }}
-        run: |
-          MANIFEST=$(aws ecr batch-get-image --repository-name $ECR_REPOSITORY --image-ids imageTag=latest --output json | jq --raw-output --join-output '.images[0].imageManifest')
+#       - name: Retag Latest as Version
+#         env:
+#           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+#           ECR_REPOSITORY: dayoffy-repo
+#           NEW_TAG: ${{ inputs.version }}
+#         run: |
+#           MANIFEST=$(aws ecr batch-get-image --repository-name $ECR_REPOSITORY --image-ids imageTag=latest --output json | jq --raw-output --join-output '.images[0].imageManifest')
           
-          if [ -z "$MANIFEST" ] || [ "$MANIFEST" == "null" ]; then
-            echo "::error::Could not find image with tag 'latest' to promote!"
-            exit 1
-          fi
+#           if [ -z "$MANIFEST" ] || [ "$MANIFEST" == "null" ]; then
+#             echo "::error::Could not find image with tag 'latest' to promote!"
+#             exit 1
+#           fi
 
-          echo "Found latest manifest. Retagging as $NEW_TAG..."
-          aws ecr put-image --repository-name $ECR_REPOSITORY --image-tag $NEW_TAG --image-manifest "$MANIFEST"
+#           echo "Found latest manifest. Retagging as $NEW_TAG..."
+#           aws ecr put-image --repository-name $ECR_REPOSITORY --image-tag $NEW_TAG --image-manifest "$MANIFEST"
 
-  deploy:
-    needs: promote
-    name: Deploy Prod
-    environment: Production
-    uses: ./.github/workflows/reusable-deploy.yml
-    with:
-      image_tag: ${{ inputs.version }}
-      service_name: 'dayoffy-app-prod'
-      ecr_repository: 'dayoffy-repo'
+#   deploy:
+#     needs: promote
+#     name: Deploy Prod
+#     environment: Production
+#     uses: ./.github/workflows/reusable-deploy.yml
+#     with:
+#       image_tag: ${{ inputs.version }}
+#       service_name: 'dayoffy-app-prod'
+#       ecr_repository: 'dayoffy-repo'
