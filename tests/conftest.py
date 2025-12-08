@@ -75,6 +75,7 @@ def mock_sheets():
         patch("app.handlers.actions.SheetsService", new=shared_mock),
         patch("app.services.sheets_service.SheetsService", new=shared_mock),
     ):
+        print(f"DEBUG: Setup mock_sheets fixture with {shared_mock}")
         yield shared_mock
 
 
