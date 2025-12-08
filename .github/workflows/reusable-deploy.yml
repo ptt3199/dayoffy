@@ -65,3 +65,52 @@ jobs:
             --source-configuration '{"ImageRepository": {"ImageIdentifier": "'$IMAGE_URI'", "ImageRepositoryType": "ECR"}}'
           
           echo "✅ Deployment triggered."
+          
+      - name: Wait for Service stability
+        run: |
+          SERVICE_ARN=${{ steps.get-arn.outputs.service_arn }}
+          echo "⏳ Waiting for service to reach stable state..."
+          
+          # Wait up to 20 minutes
+          MAX_RETRIES=40
+          sleep_time=30
+          
+          for ((i=1; i<=MAX_RETRIES; i++)); do
+            STATUS=$(aws apprunner describe-service --service-arn $SERVICE_ARN --query "Service.Status" --output text)
+            echo "Attempt $i/$MAX_RETRIES: Status is $STATUS"
+            
+            if [ "$STATUS" == "RUNNING" ]; then
+              echo "✅ Service is RUNNING!"
+              exit 0
+            elif [[ "$STATUS" == *"FAILED"* ]]; then
+              echo "❌ Service failed with status: $STATUS"
+              exit 1
+            fi
+            
+            sleep $sleep_time
+          done
+          
+          echo "❌ Timed out waiting for service stability."
+          exit 1
+          
+      - name: Deployment Summary
+        if: always()
+        run: |
+          SERVICE_ARN=${{ steps.get-arn.outputs.service_arn }}
+          REGION=${{ inputs.aws_region }}
+          CONSOLE_URL="https://${REGION}.console.aws.amazon.com/apprunner/home?region=${REGION}#/services/${SERVICE_ARN}/overview"
+          
+          echo "### 🚀 Deployment Report" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Service** | \`${{ inputs.service_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Image Tag** | \`${{ inputs.image_tag }}\` |" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ job.status }}" == "success" ]; then
+            STATUS_ICON="✅"
+            STATUS_TEXT="Success"
+          else
+            STATUS_ICON="❌"
+            STATUS_TEXT="Failed"
+          fi
+          echo "| **Status** | $STATUS_ICON $STATUS_TEXT |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Details** | [View in AWS Console]($CONSOLE_URL) |" >> $GITHUB_STEP_SUMMARY
