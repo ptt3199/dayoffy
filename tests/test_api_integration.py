@@ -72,6 +72,9 @@ def test_modal_submission_valid(
     assert req.type == "leave"
 
     # Verify Sheets Sync
+    print(f"DEBUG TEST: mock_sheets ID: {id(mock_sheets)}")
+    print(f"DEBUG TEST: mock_sheets.sync_request ID: {id(mock_sheets.sync_request)}")
+    print(f"DEBUG TEST: mock_sheets calls: {mock_sheets.mock_calls}")
     mock_sheets.sync_request.assert_called_once()
 
 
