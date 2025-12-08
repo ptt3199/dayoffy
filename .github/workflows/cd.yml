@@ -11,7 +11,7 @@ jobs:
 
   build:
     needs: ci-check
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
     steps:

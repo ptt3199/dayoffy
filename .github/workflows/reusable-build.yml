@@ -33,7 +33,7 @@ permissions:
 jobs:
   build-and-push:
     name: Build ${{ inputs.service_name }}
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_uri: ${{ steps.build.outputs.image_uri }}
     

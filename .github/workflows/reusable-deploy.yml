@@ -26,7 +26,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy to App Runner
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
       - name: Configure AWS credentials
