@@ -3,10 +3,10 @@ name: Reusable Deploy
 on:
   workflow_call:
     inputs:
-      service_arn:
+      service_name:
         required: true
         type: string
-        description: 'ARN or Name of the App Runner service'
+        description: 'Name of the App Runner service'
       image_tag:
         required: true
         type: string
@@ -40,15 +40,28 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      - name: Get Service ARN based on Name
+        id: get-arn
+        run: |
+          SERVICE_ARN=$(aws apprunner list-services --query "ServiceSummaryList[?ServiceName=='${{ inputs.service_name }}'].ServiceArn" --output text)
+          if [ -z "$SERVICE_ARN" ]; then
+            echo "::error::Service named ${{ inputs.service_name }} not found!"
+            exit 1
+          fi
+          echo "service_arn=$SERVICE_ARN" >> $GITHUB_OUTPUT
+          echo "Found ARN: $SERVICE_ARN"
+
       - name: Deploy to App Runner
         run: |
           # Construct the full image URI
           IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository }}:${{ inputs.image_tag }}
           
-          echo "🚀 update-service ${{ inputs.service_arn }} with image $IMAGE_URI..."
+          SERVICE_ARN=${{ steps.get-arn.outputs.service_arn }}
+          
+          echo "🚀 update-service $SERVICE_ARN with image $IMAGE_URI..."
           
           aws apprunner update-service \
-            --service-arn ${{ inputs.service_arn }} \
+            --service-arn $SERVICE_ARN \
             --source-configuration '{"ImageRepository": {"ImageIdentifier": "'$IMAGE_URI'", "ImageRepositoryType": "ECR"}}'
           
           echo "✅ Deployment triggered."
