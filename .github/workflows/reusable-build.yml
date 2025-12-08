@@ -20,7 +20,7 @@ on:
       aws_region:
         required: false
         type: string
-        default: 'ap-northeast-1'
+        default: 'ap-southeast-1'
     outputs:
       image_uri:
         description: 'Full ECR image URI with tag'
