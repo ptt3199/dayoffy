@@ -263,18 +263,9 @@ def register_views(app: App):
             # Apps Script Sync
             from app.services.sheets_service import SheetsService
 
-            print(
-                f"DEBUG: SheetsService object is {SheetsService} ID: {id(SheetsService)}"
-            )
-            print(
-                f"DEBUG: SheetsService.sync_request ID: {id(SheetsService.sync_request)}"
-            )
-            print(f"DEBUG: Calling sync_request with {new_req.model_dump()}")
             SheetsService.sync_request(new_req.model_dump())
-            print("DEBUG: called sync_request")
 
         except Exception as e:
-            print(f"DEBUG: Exception caught: {e}")
             logger.error(f"Failed to create request: {e}")
             client.chat_postMessage(
                 channel=user_id, text="⚠️ Internal error creating request."
