@@ -15,7 +15,7 @@ def convert_time_12_to_24(time_str):
         # Check if AM/PM
         if "M" in time_str.upper():
             return datetime.strptime(time_str, "%I:%M %p").strftime("%H:%M")
-    except:
+    except Exception:
         pass
     return time_str
 
