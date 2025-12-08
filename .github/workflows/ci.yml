@@ -9,3 +9,4 @@ on:
 jobs:
   validate:
     uses: ./.github/workflows/reusable-ci.yml
+    secrets: inherit

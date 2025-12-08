@@ -7,6 +7,11 @@ on:
         required: false
         type: string
         default: '3.12'
+    secrets:
+      GOOGLE_SHEETS_CREDENTIALS_JSON:
+        required: false
+      GOOGLE_SHEET_ID:
+        required: false
 
 jobs:
   test:
@@ -27,4 +32,7 @@ jobs:
         run: uv sync --all-extras --dev
       
       - name: Run tests
+        env:
+          GOOGLE_SHEETS_CREDENTIALS_JSON: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
         run: uv run pytest
