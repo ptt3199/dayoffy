@@ -1,6 +1,7 @@
-import boto3
-import sys
 import os
+import sys
+
+import boto3
 
 # Add app to path
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
