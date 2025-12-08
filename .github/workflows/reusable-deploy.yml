@@ -32,7 +32,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::460683868959:role/github-actions-role
+          role-to-assume: arn:aws:iam::460683868959:role/jarvis-github-actions-role
           role-session-name: GitHubActions-${{ github.run_id }}
           aws-region: ${{ inputs.aws_region }}
       
