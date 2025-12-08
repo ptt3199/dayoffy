@@ -198,6 +198,9 @@ def test_manager_approval_with_note(
     }
     mock_dynamodb.get_user_history.return_value = []
 
+    # Mock Slack API return values
+    mock_slack.post_to_channel.return_value = ("12345.6789", "C_CHANNEL")
+
     # Construct payload with note in state
     state_values = {
         "manager_note_block": {
