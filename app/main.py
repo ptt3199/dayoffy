@@ -2,6 +2,8 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from slack_bolt import App
 from slack_bolt.adapter.fastapi import SlackRequestHandler
 from slack_bolt.adapter.socket_mode import SocketModeHandler
@@ -56,7 +58,13 @@ async def lifespan(app: FastAPI):
 
 # Initialize FastAPI
 api = FastAPI(lifespan=lifespan)
+api.mount("/static", StaticFiles(directory="app/html/img"), name="static")
 handler = SlackRequestHandler(slack_app)
+
+
+@api.get("/user-guide", response_class=FileResponse)
+async def user_guide():
+    return FileResponse("app/html/user_guide.html")
 
 
 @api.post("/slack/events")
