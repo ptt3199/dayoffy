@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayoffy User Guide</title>
+    <style>
+        :root {
+            --primary-color: #4a154b;
+            --text-color: #1d1c1d;
+            --bg-color: #f8f9fa;
+            --sidebar-bg: #ffffff;
+            --border-color: #e2e2e2;
+            --placeholder-bg: #eeffff;
+            --placeholder-border: #0088cc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 1.2em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #555;
+            display: block;
+            padding: 5px 0;
+            transition: color 0.2s;
+        }
+
+        .sidebar a:hover {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .content {
+            margin-left: 250px;
+            padding: 40px 60px;
+            /* Removed fixed max-width to use available space */
+            /* max-width: 900px; */
+            width: calc(100% - 250px);
+            box-sizing: border-box;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 15px;
+                box-sizing: border-box;
+            }
+
+            .sidebar h2 {
+                margin-top: 0;
+                margin-bottom: 10px;
+            }
+
+            .sidebar li {
+                display: inline-block;
+                margin-right: 15px;
+            }
+
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-top: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            margin-top: 30px;
+            color: #333;
+        }
+
+        p,
+        li {
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            color: #e01e5a;
+        }
+
+        .note {
+            background-color: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .workflow-step {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .workflow-step strong {
+            color: var(--primary-color);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Specific resizing as requested */
+        img.screenshot {
+            max-width: 600px;
+        }
+
+        .placeholder {
+            background-color: var(--placeholder-bg);
+            border: 2px dashed var(--placeholder-border);
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #005580;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <h2>Mục Lục</h2>
+        <ul>
+            <li><a href="#intro">1. Giới thiệu</a></li>
+            <li><a href="#workflow">2. Luồng hoạt động</a></li>
+            <li><a href="#create-request">3. Tạo yêu cầu</a></li>
+            <li><a href="#rules">4. Quy tắc & Lưu ý</a></li>
+            <li><a href="#manage-request">5. Quản lý yêu cầu</a></li>
+            <li><a href="#roadmap">6. Kế hoạch phát triển</a></li>
+        </ul>
+    </nav>
+
+    <div class="content">
+        <h1>Hướng Dẫn Sử Dụng Dayoffy</h1>
+        <p>Chào mừng bạn đến với tài liệu hướng dẫn sử dụng <strong>Dayoffy</strong> - trợ lý ảo giúp quản lý việc xin
+            nghỉ phép và WFH (Làm việc tại nhà) ngay trên Slack.</p>
+
+        <section id="intro">
+            <h2>1. Giới thiệu chức năng</h2>
+            <p>Dayoffy hỗ trợ hai chức năng chính:</p>
+            <ul>
+                <li><strong>Xin nghỉ phép (Leave):</strong> Nghỉ nguyên ngày, hoặc nghỉ theo giờ (sáng/chiều).</li>
+                <li><strong>Xin làm việc tại nhà (WFH):</strong> Đăng ký ngày làm việc từ xa.</li>
+            </ul>
+        </section>
+
+        <section id="workflow">
+            <h2>2. Luồng hoạt động tổng quan</h2>
+            <div class="workflow-step">
+                <strong>Bước 1: Người dùng tạo yêu cầu</strong><br>
+                Sử dụng lệnh <code>/offy</code> hoặc điền form UI.
+            </div>
+            <div class="workflow-step">
+                <strong>Bước 2: Hệ thống gửi thông báo</strong><br>
+                <ul>
+                    <li><strong>Bot -> Người dùng:</strong> Tin nhắn xác nhận "Pending" (đã gửi yêu cầu).</li>
+                    <li><strong>Bot -> Manager:</strong> Tin nhắn kèm nút Approve/Reject và lịch sử nghỉ gần đây.</li>
+                    <li><strong>Bot -> Group chung:</strong> Thông báo công khai (Trạng thái Pending).</li>
+                </ul>
+            </div>
+            <div class="workflow-step">
+                <strong>Bước 3: Manager phê duyệt</strong><br>
+                Khi Manager bấm <strong>Approve</strong>, hệ thống sẽ:
+                <ul>
+                    <li>Cập nhật trạng thái thành "Approved" ✅.</li>
+                    <li>Cập nhật TimeSheet tự động (người dùng không cần log tay).</li>
+                    <li>Gửi thông báo xác nhận cho người dùng và cập nhật tin nhắn trên Group.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="create-request">
+            <h2>3. Hướng dẫn tạo yêu cầu</h2>
+
+            <h3>Cách 1: Sử dụng giao diện (Khuyên dùng)</h3>
+            <p>Gõ lệnh sau vào bất kỳ khung chat nào:</p>
+            <code>/offy</code>
+            <p>Một bảng (Modal) sẽ hiện ra để bạn điền thông tin chi tiết.</p>
+
+            <h4>Giao diện xin nghỉ (Leave)</h4>
+            <img class="screenshot" src="/static/leave-modal.jpg" alt="Leave Modal">
+
+            <h4>Giao diện xin WFH</h4>
+            <img class="screenshot" src="/static/wfh-modal.jpg" alt="WFH Modal">
+
+            <h3>Cách 2: Sử dụng lệnh nhanh</h3>
+            <p>Dành cho người dùng thành thạo muốn thao tác nhanh (lưu ý: ít tùy chọn hơn UI).</p>
+            <p>Cú pháp: <code>/offy [loại] [ngày] [lý do]</code></p>
+            <p>Ví dụ:</p>
+            <ul>
+                <li><code>/offy leave tomorrow ốm</code></li>
+                <li><code>/offy wfh 2025-12-25 về quê</code></li>
+            </ul>
+        </section>
+
+        <section id="rules">
+            <h2>4. Quy tắc lựa chọn thời gian</h2>
+            <div class="note">
+                <strong>Lưu ý quan trọng:</strong> Hệ thống có các quy tắc chặn (validation) để đảm bảo dữ liệu đúng.
+            </div>
+            <ul>
+                <li>🚫 <strong>Không chọn ngày quá khứ:</strong> Bạn chỉ có thể xin cho hôm nay hoặc tương lai.</li>
+                <li>⏰ <strong>Giờ làm việc:</strong> Nếu chọn nghỉ theo giờ (Custom), chỉ được chọn trong khung
+                    <strong>08:00 - 17:00</strong>.
+                </li>
+                <li>📅 <strong>Thứ 7 & Chủ Nhật:</strong> Nếu khoảng thời gian nghỉ bao gồm cuối tuần, hệ thống sẽ
+                    <strong>không tính</strong> 2 ngày này vào tổng số ngày nghỉ.
+                </li>
+                <li>🏠 <strong>WFH Mặc định:</strong> Thứ 2 và Thứ 6 là ngày WFH mặc định của công ty, bạn không cần tạo
+                    request cho 2 ngày này (trừ khi có quy định khác).</li>
+            </ul>
+        </section>
+
+        <section id="manage-request">
+            <h2>5. Quản lý & Xử lý yêu cầu</h2>
+
+            <h3>A. Người dùng hủy yêu cầu (Cancel)</h3>
+            <p>Bạn có thể hủy yêu cầu của mình bất cứ lúc nào (trước hoặc sau khi được duyệt).</p>
+            <ol>
+                <li>Vào tin nhắn Direct Message (DM) với Dayoffy App.</li>
+                <li>Tìm đến tin nhắn xác nhận của yêu cầu đó.</li>
+                <li>Bấm nút <strong style="color: #e01e5a;">Cancel Request</strong>.</li>
+            </ol>
+            <img class="screenshot" src="/static/employee-confirmation-dm.jpg" alt="Employee Cancel Button">
+
+            <p><strong>Hệ quả khi hủy:</strong></p>
+            <ul>
+                <li>Tin nhắn trên Group sẽ bị gạch ngang.</li>
+                <li>Tin nhắn bên phía Manager sẽ chuyển thành trạng thái "Cancelled" và bị khóa (Manager không thể thao
+                    tác nữa).</li>
+            </ul>
+            <img class="screenshot" src="/static/request-reject-cancel-channel.jpg" alt="Cancelled Request on Channel">
+
+
+
+            <h3>B. Manager Phê duyệt / Từ chối</h3>
+            <p>Manager sẽ nhận được tin nhắn riêng để xử lý.</p>
+            <img class="screenshot" src="/static/manager-approval-dm.jpg" alt="Manager Action">
+
+            <p><strong>Quy tắc xử lý:</strong></p>
+            <ul>
+                <li>Khi đã bấm Approve hoặc Reject, tin nhắn của Manager sẽ được cập nhật lại và <strong>không thể thay
+                        đổi</strong> (nút bấm sẽ biến mất).</li>
+                <li>Trạng thái mới sẽ được đồng bộ ngay lập tức sang tin nhắn của người dùng và thông báo trên Group.
+                </li>
+                <li>Dù Manager đã Approve, người dùng vẫn có quyền Cancel sau đó nếu thay đổi kế hoạch.</li>
+            </ul>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <div>
+                    <strong>Approved:</strong><br>
+                    <img class="screenshot" src="/static/request-approved.jpg" alt="Approved State"
+                        style="max-width: 400px;">
+                </div>
+                <div>
+                    <strong>Rejected:</strong><br>
+                    <img class="screenshot" src="/static/request-rejected.jpg" alt="Rejected State"
+                        style="max-width: 400px;">
+                </div>
+            </div>
+
+            <h3>C. Thông báo trên Group</h3>
+            <p>Sau khi yêu cầu được thông qua (Approved), một thông báo chính thức sẽ xuất hiện trên kênh chung.</p>
+            <img class="screenshot" src="/static/slack-channel-request-noti.jpg" alt="Group Notification">
+        </section>
+
+        <section id="roadmap">
+            <h2>6. Kế hoạch phát triển (Roadmap)</h2>
+            <p>Các tính năng dự kiến sẽ được cập nhật trong các phiên bản tới:</p>
+
+            <ul>
+                <li><strong>🔗 Đồng bộ máy chấm công (Admin):</strong>
+                    Admin có thể upload file dữ liệu từ máy chấm công. Bot sẽ tự động đối chiếu với dữ liệu nghỉ
+                    phép/WFH để phát hiện ai quên chấm công hoặc nghỉ không phép.
+                </li>
+                <li><strong>✏️ Chỉnh sửa yêu cầu (Edit):</strong>
+                    Cho phép người dùng sửa lại thông tin (ngày, lý do) thay vì phải hủy và tạo mới như hiện tại.
+                </li>
+                <li><strong>📍 Chọn địa điểm làm việc & Email IT:</strong>
+                    Nếu WFH ngoài TP.HCM, người dùng sẽ cần khai báo địa điểm. Bot sẽ tự động soạn email mẫu để người
+                    dùng gửi cho IT Helpdesk nhằm cấp quyền truy cập mạng.
+                </li>
+                <li><strong>🔄 WFH Bù (Makeup Day):</strong>
+                    Theo quy định, nếu xin WFH vào các ngày làm việc tại văn phòng (Thứ 3, 4, 5), người dùng phải chọn
+                    ngày đi làm bù. Bot sẽ cung cấp giao diện để chọn ngày bù này.
+                </li>
+            </ul>
+        </section>
+
+        <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 0.9em;">
+            <p>Dayoffy User Guide &copy; 2025</p>
+        </footer>
+    </div>
+
+</body>
+
+</html>
