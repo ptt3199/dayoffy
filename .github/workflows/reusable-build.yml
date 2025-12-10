@@ -21,6 +21,10 @@ on:
         required: false
         type: string
         default: 'ap-southeast-1'
+      tag_latest:
+        required: false
+        type: boolean
+        default: false
     outputs:
       image_uri:
         description: 'Full ECR image URI with tag'
@@ -68,5 +72,13 @@ jobs:
           
           echo "⬆️ Pushing image: $IMAGE_URI"
           docker push $IMAGE_URI
+          
+          if [ "${{ inputs.tag_latest }}" == "true" ]; then
+            LATEST_URI=$ECR_REGISTRY/$ECR_REPOSITORY:latest
+            echo "🏷️ Tagging as latest..."
+            docker tag $IMAGE_URI $LATEST_URI
+            echo "⬆️ Pushing latest: $LATEST_URI"
+            docker push $LATEST_URI
+          fi
           
           echo "image_uri=$IMAGE_URI" >> $GITHUB_OUTPUT
