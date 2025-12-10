@@ -5,8 +5,8 @@ class BlockBuilder:
 
         try:
             dt = datetime.strptime(date_str, "%Y-%m-%d")
-            # Format: Monday 2025-12-08
-            return dt.strftime("%A %Y-%m-%d")
+            # Format: Tuesday, December 9
+            return f"{dt.strftime('%A')}, {dt.strftime('%B')} {dt.day}"
         except ValueError:
             return date_str
 

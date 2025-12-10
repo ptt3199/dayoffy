@@ -35,7 +35,7 @@ def test_announcement_pending_leave_intention(base_request):
 
     assert "requests *annual leave*" in text
     assert "(Pending Approval ⏳)" in text
-    assert "Monday 2025-12-08" in text  # Weekday check
+    assert "Monday, December 8" in text  # Weekday check
 
 
 def test_announcement_pending_wfh_intention(base_request):
@@ -75,19 +75,19 @@ def test_announcement_date_formatting(base_request):
     """Verify date formatting logic (Single vs Multi vs Partial)."""
     # Single Full Day
     blocks = BlockBuilder.public_announcement(base_request)
-    assert "on *Monday 2025-12-08*" in blocks[0]["text"]["text"]
+    assert "on *Monday, December 8*" in blocks[0]["text"]["text"]
 
     # Morning
     base_request["meta_data"]["leave_type"] = "morning"
     blocks = BlockBuilder.public_announcement(base_request)
-    assert "in the *morning* of *Monday 2025-12-08*" in blocks[0]["text"]["text"]
+    assert "in the *morning* of *Monday, December 8*" in blocks[0]["text"]["text"]
 
     # Multi Day
     base_request["end_date"] = "2025-12-10"
     base_request["meta_data"]["leave_type"] = "full_day"
     blocks = BlockBuilder.public_announcement(base_request)
     assert (
-        "from *Monday 2025-12-08* to *Wednesday 2025-12-10*"
+        "from *Monday, December 8* to *Wednesday, December 10*"
         in blocks[0]["text"]["text"]
     )
 

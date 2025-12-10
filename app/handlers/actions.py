@@ -137,3 +137,8 @@ def process_action(req_id, status, note=None):
     if status == "approved":
         logger.info(f"Syncing approved request {req_id} to Google Sheets")
         SheetsService.sync_request(req)
+    elif status == "cancelled":
+        # If it was previously approved (or we just want to be safe), clear it from sheets
+        if old_status == "approved":
+            logger.info(f"Removing cancelled request {req_id} from Google Sheets")
+            SheetsService.delete_request(req)
