@@ -3,6 +3,7 @@ name: Release Prod
 on:
   release:
     types: [published]
+    branches: [main]
 
 permissions:
   id-token: write
@@ -59,7 +60,6 @@ jobs:
   deploy:
     needs: promote
     name: Deploy Prod
-    environment: Production
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       image_tag: ${{ github.event.release.tag_name }}
