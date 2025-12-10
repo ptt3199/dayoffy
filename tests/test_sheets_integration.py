@@ -200,3 +200,38 @@ def test_wfh(sheet_context):
     color = get_cell_color(sheet, row, col)
     assert color is not None, "Expected color, got None"
     assert abs(color.get("green", 0) - 0.3) < 0.05, f"Expected Green-ish, got {color}"
+
+
+def test_delete_request(sheet_context):
+    sheet = sheet_context["sheet"]
+    row = sheet_context["user_row"]
+    date_obj = sheet_context["base_date"] + timedelta(days=4)
+
+    col = find_date_col(sheet, date_obj)
+
+    # Setup: Ensure something is there first
+    req = {
+        "id": "test-req-5",
+        "created_by": TEST_SLACK_ID,
+        "start_date": date_obj.strftime("%Y-%m-%d"),
+        "end_date": date_obj.strftime("%Y-%m-%d"),
+        "type": "leave",
+        "meta_data": {"leave_type": "full_day"},
+    }
+    SheetsService.sync_request(req)
+    # Verify it was written
+    val = sheet.cell(row, col).value
+    assert float(val) == -8.0, "Setup failed: value not written"
+
+    # Action: Delete
+    SheetsService.delete_request(req)
+
+    # Verify: Empty/White
+    val = sheet.cell(row, col).value
+    assert val in [None, "", 0, "0"], (
+        f"Expected empty, got {val}"
+    )  # gspread might return "" or None
+
+    color = get_cell_color(sheet, row, col)
+    is_white = (not color) or (color.get("red") == 1 and color.get("green") == 1)
+    assert is_white, f"Expected no color (white), got {color}"

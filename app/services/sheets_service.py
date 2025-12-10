@@ -128,6 +128,68 @@ class SheetsService:
             logger.error(f"Error syncing request to Sheets: {e}", exc_info=True)
 
     @staticmethod
+    def delete_request(request_data: dict):
+        ss = SheetsService.get_spreadsheet()
+        if not ss:
+            logger.warning("Spreadsheet access unavailable, skipping delete.")
+            return
+
+        try:
+            # 1. User Mapping
+            user_name = SheetsService._get_user_name(ss, request_data["created_by"])
+            if not user_name:
+                logger.error(
+                    f"User mapping not found for Slack ID: {request_data['created_by']}"
+                )
+                return
+
+            # 2. Determine Dates
+            start_date = datetime.strptime(request_data["start_date"], "%Y-%m-%d")
+            end_date = datetime.strptime(request_data["end_date"], "%Y-%m-%d")
+
+            # 3. Determine Target Sheet
+            sheet = SheetsService._get_target_sheet(ss, start_date)
+            if not sheet:
+                logger.error(
+                    f"Target sheet for {start_date.strftime('%B %Y')} not found."
+                )
+                return
+
+            # 4. Find User Row
+            user_row = SheetsService._find_user_row(sheet, user_name)
+            if not user_row:
+                logger.error(f"User '{user_name}' not found in sheet '{sheet.title}'.")
+                return
+
+            # 5. Find Date Columns and Iterate
+            date_col_map = SheetsService._get_date_col_map(sheet)
+
+            current_date = start_date
+            while current_date <= end_date:
+                # Skip weekends
+                if current_date.weekday() >= 5:
+                    current_date += timedelta(days=1)
+                    continue
+
+                col = date_col_map.get(current_date.date())
+                if col:
+                    # Clear cell (value and format)
+                    SheetsService._clear_cell(sheet, user_row, col)
+                else:
+                    logger.warning(
+                        f"Date column for {current_date.date()} not found in '{sheet.title}'."
+                    )
+
+                current_date += timedelta(days=1)
+
+            logger.info(
+                f"Successfully deleted request {request_data.get('id')} for {user_name}"
+            )
+
+        except Exception as e:
+            logger.error(f"Error deleting request from Sheets: {e}", exc_info=True)
+
+    @staticmethod
     def _get_user_name(ss, slack_id):
         try:
             map_sheet = ss.worksheet("Define category")
@@ -315,6 +377,17 @@ class SheetsService:
             # Formatting requires API call
             fmt = {"backgroundColor": bg_color}
             sheet.format(gspread.utils.rowcol_to_a1(row, col), fmt)
+
+    @staticmethod
+    def _clear_cell(sheet, row, col):
+        # Clear value
+        sheet.update_cell(row, col, "")
+        # Clear format (background color)
+        fmt = {"backgroundColor": None}  # Or white? None resets to default
+        # Note: clearing format might remove borders too if not careful.
+        # But 'userEnteredFormat' usually just overrides.
+        # Let's try explicit white if None doesn't work as expected, but None is API standard for clear.
+        sheet.format(gspread.utils.rowcol_to_a1(row, col), fmt)
 
     @staticmethod
     def _calculate_duration(start_str, end_str):
