@@ -67,6 +67,7 @@ api.include_router(migration.router, prefix="/api", tags=["migration"])
 handler = SlackRequestHandler(slack_app)
 
 
+@api.get("/", response_class=FileResponse)
 @api.get("/user-guide", response_class=FileResponse)
 async def user_guide():
     return FileResponse("app/html/user_guide.html")
