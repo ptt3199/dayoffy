@@ -368,7 +368,11 @@ class SheetsService:
             # JS Logic:
             # if wfh -> set bg. (Does it clear value? No)
             # if leave -> set val. (Does it clear bg? No)
-            bg_color = {"red": 0.15, "green": 0.3, "blue": 0.07}  # #274e13 approx
+            bg_color = {
+                "red": 56 / 255.0,
+                "green": 118 / 255.0,
+                "blue": 29 / 255.0,
+            }  # RGB(56, 118, 29)
 
         # Batching would be better but let's do direct updates
         if req_type == "leave":
