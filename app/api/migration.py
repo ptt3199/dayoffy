@@ -92,6 +92,7 @@ async def migrate_request(data: MigrationRequest):
             # Re-read as dict for sync_request (it expects dict usually? Let's check SheetsService)
             # SheetsService.sync_request expects dict
             SheetsService.sync_request(request_model.model_dump())
+            db_service.update_sync_status(req_id, "synced")
         except Exception as e:
             logger.error(f"Sheet Sync Error: {e}")
             # We don't fail the request if sheet fails, but we might want to signal it

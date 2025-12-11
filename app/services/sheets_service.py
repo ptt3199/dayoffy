@@ -352,6 +352,11 @@ class SheetsService:
             val = -8
             meta = data.get("meta_data", {})
             leave_type = meta.get("leave_type")
+
+            logger.info(
+                f"Syncing cell: Type={req_type}, Meta={meta}, LeaveType={leave_type}"
+            )
+
             times = meta.get("times", {})
 
             if leave_type == "hours" and times:

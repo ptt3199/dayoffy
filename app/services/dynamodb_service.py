@@ -111,3 +111,13 @@ class DynamoDBService:
 
         chars = "".join(random.choices(string.ascii_uppercase + string.digits, k=4))
         return f"OFF-{chars}"
+
+    def update_sync_status(self, request_id: str, sync_status: str):
+        self.table.update_item(
+            Key={"id": request_id},
+            UpdateExpression="set sync_status = :s, updated_at = :u",
+            ExpressionAttributeValues={
+                ":s": sync_status,
+                ":u": datetime.utcnow().isoformat(),
+            },
+        )
