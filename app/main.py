@@ -8,6 +8,7 @@ from slack_bolt import App
 from slack_bolt.adapter.fastapi import SlackRequestHandler
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
+from .api import migration
 from .core import get_logger, settings
 from .handlers.actions import register_actions
 from .handlers.commands import handle_dayoff_command
@@ -59,6 +60,10 @@ async def lifespan(app: FastAPI):
 # Initialize FastAPI
 api = FastAPI(lifespan=lifespan)
 api.mount("/static", StaticFiles(directory="app/html/img"), name="static")
+
+
+api.include_router(migration.router, prefix="/api", tags=["migration"])
+
 handler = SlackRequestHandler(slack_app)
 
 
