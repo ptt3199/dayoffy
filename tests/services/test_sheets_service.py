@@ -142,7 +142,13 @@ class TestSheetsService(unittest.TestCase):
         mock_target_sheet.format.assert_called()
         args, kwargs = mock_target_sheet.format.call_args
         self.assertEqual(args[0], "A10")
-        expected_fmt = {"backgroundColor": {"red": 0.15, "green": 0.3, "blue": 0.07}}
+        expected_fmt = {
+            "backgroundColor": {
+                "red": 56 / 255.0,
+                "green": 118 / 255.0,
+                "blue": 29 / 255.0,
+            }
+        }
         self.assertEqual(args[1], expected_fmt)
 
     def test_calculate_duration(self):

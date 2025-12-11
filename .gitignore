@@ -17,3 +17,5 @@ wheels/
 *.tfstate
 *.tfstate.backup
 .terraform.lock.hcl
+
+data/

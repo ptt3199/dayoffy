@@ -25,6 +25,7 @@ class MigrationRequest(BaseModel):
     end_date: str
     total_days: float = 1.0
     reason: Optional[str] = ""
+    leave_time: Optional[str] = None  # morning / afternoon
     meta_data: Optional[Dict[str, Any]] = {}
     created_at: Optional[str] = None
 
@@ -51,8 +52,10 @@ async def migrate_request(data: MigrationRequest):
 
     req_id = data.id or str(uuid.uuid4())
 
-    # If legacy data didn't have ref_id, generate one?
-    # Or assume client sends it.
+    # Update meta_data if leave_time is provided
+    final_meta = (data.meta_data or {}).copy()
+    if data.leave_time:
+        final_meta["leave_type"] = data.leave_time
 
     request_model = RequestModel(
         id=req_id,
@@ -64,7 +67,7 @@ async def migrate_request(data: MigrationRequest):
         end_date=data.end_date,
         total_days=data.total_days,
         reason=data.reason or "",
-        meta_data=data.meta_data,
+        meta_data=final_meta,
         message_refs={},  # Clear for migration, or pass if needed
         sync_status="pending",
         created_at=data.created_at or datetime.utcnow().isoformat(),

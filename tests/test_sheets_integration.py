@@ -199,7 +199,9 @@ def test_wfh(sheet_context):
 
     color = get_cell_color(sheet, row, col)
     assert color is not None, "Expected color, got None"
-    assert abs(color.get("green", 0) - 0.3) < 0.05, f"Expected Green-ish, got {color}"
+    assert abs(color.get("green", 0) - (118 / 255.0)) < 0.05, (
+        f"Expected Green-ish, got {color}"
+    )
 
 
 def test_delete_request(sheet_context):
