@@ -50,12 +50,14 @@ async def migrate_request(data: MigrationRequest):
     # Ensure ID is present if we want to preserve it, or generate new if None
     import uuid
 
-    req_id = data.id or str(uuid.uuid4())
+    req_id = data.id or data.ref_id or str(uuid.uuid4())
 
     # Update meta_data if leave_time is provided
     final_meta = (data.meta_data or {}).copy()
     if data.leave_time:
         final_meta["leave_type"] = data.leave_time
+
+    logger.info(f"Migration Meta for {req_id}: {final_meta}")
 
     request_model = RequestModel(
         id=req_id,
