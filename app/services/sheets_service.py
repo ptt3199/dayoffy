@@ -78,47 +78,45 @@ class SheetsService:
             start_date = datetime.strptime(request_data["start_date"], "%Y-%m-%d")
             end_date = datetime.strptime(request_data["end_date"], "%Y-%m-%d")
 
-            # 3. Determine Target Sheet (Forecast Month Year)
-            # Assumption: Requests don't span across months usually, or just use start date for sheet selection
-            # JS logic: uses start_date to find sheet.
-            sheet = SheetsService._get_target_sheet(ss, start_date)
-            if not sheet:
-                logger.error(
-                    f"Target sheet for {start_date.strftime('%B %Y')} not found."
-                )
-                return
+            # 3. Group dates by (year, month)
+            dates_by_month = SheetsService._group_dates_by_month(start_date, end_date)
 
-            # 4. Find User Row (Column D)
-            # Column D is index 4 (1-based), so index 3 (0-based) check if gspread uses 1-based
-            # gspread find is useful
-            user_row = SheetsService._find_user_row(sheet, user_name)
-            if not user_row:
-                logger.error(f"User '{user_name}' not found in sheet '{sheet.title}'.")
-                return
+            for (year, month), dates in dates_by_month.items():
+                # Determine Target Sheet for this month group
+                # We need a representative date for _get_target_sheet, ANY date in the group works.
+                # dates[0] is fine.
+                target_date = dates[0]
+                sheet = SheetsService._get_target_sheet(ss, target_date)
 
-            # 5. Find Date Columns (Row 2) and Iterate
-            # We will read the whole header row 2 to map dates to columns
-            # Batch update is better but individual updates are easier to port first.
-            date_col_map = SheetsService._get_date_col_map(sheet)
-
-            current_date = start_date
-            while current_date <= end_date:
-                # Skip weekends
-                if current_date.weekday() >= 5:  # 5=Saturday, 6=Sunday
-                    current_date += timedelta(days=1)
+                if not sheet:
+                    logger.warning(
+                        f"Target sheet for {target_date.strftime('%B %Y')} not found. Skipping dates for this month."
+                    )
                     continue
 
-                col = date_col_map.get(
-                    current_date.date()
-                )  # Map keys should be date objects
-                if col:
-                    SheetsService._update_cell(sheet, user_row, col, request_data)
-                else:
-                    logger.warning(
-                        f"Date column for {current_date.date()} not found in '{sheet.title}'."
+                # 4. Find User Row (Column D) for this sheet
+                user_row = SheetsService._find_user_row(sheet, user_name)
+                if not user_row:
+                    logger.error(
+                        f"User '{user_name}' not found in sheet '{sheet.title}'."
                     )
+                    continue
 
-                current_date += timedelta(days=1)
+                # 5. Find Date Columns (Row 2) using map
+                date_col_map = SheetsService._get_date_col_map(sheet)
+
+                for current_date in dates:
+                    # Skip weekends
+                    if current_date.weekday() >= 5:  # 5=Saturday, 6=Sunday
+                        continue
+
+                    col = date_col_map.get(current_date.date())
+                    if col:
+                        SheetsService._update_cell(sheet, user_row, col, request_data)
+                    else:
+                        logger.warning(
+                            f"Date column for {current_date.date()} not found in '{sheet.title}'."
+                        )
 
             logger.info(
                 f"Successfully synced request {request_data.get('id')} for {user_name}"
@@ -147,40 +145,43 @@ class SheetsService:
             start_date = datetime.strptime(request_data["start_date"], "%Y-%m-%d")
             end_date = datetime.strptime(request_data["end_date"], "%Y-%m-%d")
 
-            # 3. Determine Target Sheet
-            sheet = SheetsService._get_target_sheet(ss, start_date)
-            if not sheet:
-                logger.error(
-                    f"Target sheet for {start_date.strftime('%B %Y')} not found."
-                )
-                return
+            # 3. Group dates by (year, month)
+            dates_by_month = SheetsService._group_dates_by_month(start_date, end_date)
 
-            # 4. Find User Row
-            user_row = SheetsService._find_user_row(sheet, user_name)
-            if not user_row:
-                logger.error(f"User '{user_name}' not found in sheet '{sheet.title}'.")
-                return
+            for (year, month), dates in dates_by_month.items():
+                target_date = dates[0]
+                sheet = SheetsService._get_target_sheet(ss, target_date)
 
-            # 5. Find Date Columns and Iterate
-            date_col_map = SheetsService._get_date_col_map(sheet)
-
-            current_date = start_date
-            while current_date <= end_date:
-                # Skip weekends
-                if current_date.weekday() >= 5:
-                    current_date += timedelta(days=1)
+                if not sheet:
+                    logger.warning(
+                        f"Target sheet for {target_date.strftime('%B %Y')} not found. Skipping dates for this month."
+                    )
                     continue
 
-                col = date_col_map.get(current_date.date())
-                if col:
-                    # Clear cell (value and format)
-                    SheetsService._clear_cell(sheet, user_row, col)
-                else:
-                    logger.warning(
-                        f"Date column for {current_date.date()} not found in '{sheet.title}'."
+                # 4. Find User Row
+                user_row = SheetsService._find_user_row(sheet, user_name)
+                if not user_row:
+                    logger.error(
+                        f"User '{user_name}' not found in sheet '{sheet.title}'."
                     )
+                    continue
 
-                current_date += timedelta(days=1)
+                # 5. Find Date Columns
+                date_col_map = SheetsService._get_date_col_map(sheet)
+
+                for current_date in dates:
+                    # Skip weekends
+                    if current_date.weekday() >= 5:
+                        continue
+
+                    col = date_col_map.get(current_date.date())
+                    if col:
+                        # Clear cell (value and format)
+                        SheetsService._clear_cell(sheet, user_row, col)
+                    else:
+                        logger.warning(
+                            f"Date column for {current_date.date()} not found in '{sheet.title}'."
+                        )
 
             logger.info(
                 f"Successfully deleted request {request_data.get('id')} for {user_name}"
@@ -188,6 +189,25 @@ class SheetsService:
 
         except Exception as e:
             logger.error(f"Error deleting request from Sheets: {e}", exc_info=True)
+
+    @staticmethod
+    def _group_dates_by_month(start_date, end_date):
+        """
+        Groups dates in the range [start_date, end_date] by (year, month).
+        Returns a dict: { (year, month): [datetime_objects] }
+        """
+        if start_date > end_date:
+            return {}
+
+        groups = {}
+        current_date = start_date
+        while current_date <= end_date:
+            key = (current_date.year, current_date.month)
+            if key not in groups:
+                groups[key] = []
+            groups[key].append(current_date)
+            current_date += timedelta(days=1)
+        return groups
 
     @staticmethod
     def _get_user_name(ss, slack_id):
