@@ -243,3 +243,41 @@ def test_manager_approval_with_note(
             assert "Approved" in blocks_str
 
     assert found_employee_update, "Employee DM was not updated"
+
+
+def test_cancel_past_request_fails(
+    client, mock_dynamodb, mock_slack, mock_sheets, mock_signature_verifier
+):
+    req_id = "req-past"
+
+    # Mock DB: Request ended in the past
+    past_date = (datetime.now() - timedelta(days=5)).strftime("%Y-%m-%d")
+
+    mock_dynamodb.get_request.return_value = {
+        "id": req_id,
+        "status": "approved",
+        "created_by": "U_EMPLOYEE",
+        "end_date": past_date,
+        # ... other fields if needed by get_request or subsequent logic
+    }
+
+    payload = create_slack_action_payload("cancel_request", req_id)
+
+    response = client.post(
+        "/slack/events",
+        data={"payload": json.dumps(payload)},
+        headers={
+            "x-slack-request-timestamp": str(int(datetime.now().timestamp())),
+            "x-slack-signature": "v0=mock-signature",
+        },
+    )
+
+    assert response.status_code == 200
+
+    # Verify post_ephemeral was called
+    mock_slack.post_ephemeral.assert_called_once()
+    args, kwargs = mock_slack.post_ephemeral.call_args
+    assert "cannot cancel a request that has already passed" in args[2]
+
+    # Verify DB status was NOT updated to cancelled
+    mock_dynamodb.update_status.assert_not_called()

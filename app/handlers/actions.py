@@ -33,6 +33,30 @@ def register_actions(app: App):
     def handle_cancel(ack, body, action):
         ack()
         req_id = action["value"]
+
+        # Check if request is already past
+        db = DynamoDBService()
+        req = db.get_request(req_id)
+
+        if req:
+            from datetime import datetime
+
+            today = datetime.now().date()
+            end_date = datetime.strptime(req["end_date"], "%Y-%m-%d").date()
+
+            if end_date < today:
+                # Block cancellation
+                slack = SlackService()
+                channel_id = body.get("container", {}).get("channel_id")
+                user_id = body.get("user", {}).get("id")
+                if channel_id and user_id:
+                    slack.post_ephemeral(
+                        channel_id,
+                        user_id,
+                        "⚠️ You cannot cancel a request that has already passed.",
+                    )
+                return
+
         process_action(req_id, "cancelled")
 
 
