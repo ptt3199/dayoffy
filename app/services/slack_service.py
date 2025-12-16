@@ -42,3 +42,9 @@ class SlackService:
             self.client.chat_delete(channel=channel_id, ts=ts)
         except SlackApiError as e:
             logger.error(f"Error deleting message: {e}")
+
+    def post_ephemeral(self, channel_id: str, user_id: str, text: str):
+        try:
+            self.client.chat_postEphemeral(channel=channel_id, user=user_id, text=text)
+        except SlackApiError as e:
+            logger.error(f"Error posting ephemeral message: {e}")
