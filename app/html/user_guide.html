@@ -251,10 +251,10 @@
             <p>Một bảng (Modal) sẽ hiện ra để bạn điền thông tin chi tiết.</p>
 
             <h4>Giao diện xin nghỉ (Leave)</h4>
-            <img class="screenshot" src="/static/leave-modal.jpg" alt="Leave Modal">
+            <img class="screenshot" src="/static/img/leave-modal.jpg" alt="Leave Modal">
 
             <h4>Giao diện xin WFH</h4>
-            <img class="screenshot" src="/static/wfh-modal.jpg" alt="WFH Modal">
+            <img class="screenshot" src="/static/img/wfh-modal.jpg" alt="WFH Modal">
 
             <h3>Cách 2: Sử dụng lệnh nhanh</h3>
             <p>Dành cho người dùng thành thạo muốn thao tác nhanh (lưu ý: ít tùy chọn hơn UI).</p>
@@ -262,7 +262,8 @@
             <p>Ví dụ:</p>
             <ul>
                 <li><code>/offy leave tomorrow ốm</code></li>
-                <li><code>/offy wfh 2025-12-25 về quê</code></li>
+                <li><code>/offy wfh 251225 về quê</code></li>
+                <li><code>/offy wfh 251225-261225 làm từ xa</code></li>
             </ul>
         </section>
 
@@ -294,7 +295,7 @@
                 <li>Tìm đến tin nhắn xác nhận của yêu cầu đó.</li>
                 <li>Bấm nút <strong style="color: #e01e5a;">Cancel Request</strong>.</li>
             </ol>
-            <img class="screenshot" src="/static/employee-confirmation-dm.jpg" alt="Employee Cancel Button">
+            <img class="screenshot" src="/static/img/employee-confirmation-dm.jpg" alt="Employee Cancel Button">
 
             <p><strong>Hệ quả khi hủy:</strong></p>
             <ul>
@@ -302,13 +303,14 @@
                 <li>Tin nhắn bên phía Manager sẽ chuyển thành trạng thái "Cancelled" và bị khóa (Manager không thể thao
                     tác nữa).</li>
             </ul>
-            <img class="screenshot" src="/static/request-reject-cancel-channel.jpg" alt="Cancelled Request on Channel">
+            <img class="screenshot" src="/static/img/request-reject-cancel-channel.jpg"
+                alt="Cancelled Request on Channel">
 
 
 
             <h3>B. Manager Phê duyệt / Từ chối</h3>
             <p>Manager sẽ nhận được tin nhắn riêng để xử lý.</p>
-            <img class="screenshot" src="/static/manager-approval-dm.jpg" alt="Manager Action">
+            <img class="screenshot" src="/static/img/manager-approval-dm.jpg" alt="Manager Action">
 
             <p><strong>Quy tắc xử lý:</strong></p>
             <ul>
@@ -318,22 +320,33 @@
                 </li>
                 <li>Dù Manager đã Approve, người dùng vẫn có quyền Cancel sau đó nếu thay đổi kế hoạch.</li>
             </ul>
+            <div class="command-box">
+                <strong>Quick Command:</strong><br>
+                <code>/offy leave 101225 Sick leave</code><br>
+                <code>/offy wfh 101225-121225 Working from home</code><br>
+                <code>/offy help</code>
+            </div>
+            <ul>
+                <li><strong>Type:</strong> <code>leave</code> or <code>wfh</code></li>
+                <li><strong>Date:</strong> <code>DDMMYY</code> (e.g., 251025) or Range <code>DDMMYY-DDMMYY</code></li>
+                <li><strong>Shortcuts:</strong> <code>today</code>, <code>tomorrow</code></li>
+            </ul>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <div>
                     <strong>Approved:</strong><br>
-                    <img class="screenshot" src="/static/request-approved.jpg" alt="Approved State"
+                    <img class="screenshot" src="/static/img/request-approved.jpg" alt="Approved State"
                         style="max-width: 400px;">
                 </div>
                 <div>
                     <strong>Rejected:</strong><br>
-                    <img class="screenshot" src="/static/request-rejected.jpg" alt="Rejected State"
+                    <img class="screenshot" src="/static/img/request-rejected.jpg" alt="Rejected State"
                         style="max-width: 400px;">
                 </div>
             </div>
 
             <h3>C. Thông báo trên Group</h3>
             <p>Sau khi yêu cầu được thông qua (Approved), một thông báo chính thức sẽ xuất hiện trên kênh chung.</p>
-            <img class="screenshot" src="/static/slack-channel-request-noti.jpg" alt="Group Notification">
+            <img class="screenshot" src="/static/img/slack-channel-request-noti.jpg" alt="Group Notification">
         </section>
 
         <section id="roadmap">
@@ -350,7 +363,7 @@
                 </li>
                 <li><strong>📍 Chọn địa điểm làm việc & Email IT:</strong>
                     Nếu WFH ngoài TP.HCM, người dùng sẽ cần khai báo địa điểm. Bot sẽ tự động soạn email mẫu để người
-                    dùng gửi cho IT Helpdesk nhằm cấp quyền truy cập mạng.
+                    dùng gửi cho IT Helpdesk.
                 </li>
                 <li><strong>🔄 WFH Bù (Makeup Day):</strong>
                     Theo quy định, nếu xin WFH vào các ngày làm việc tại văn phòng (Thứ 3, 4, 5), người dùng phải chọn
