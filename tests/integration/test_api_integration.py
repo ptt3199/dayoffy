@@ -71,16 +71,7 @@ def test_modal_submission_valid(
     assert req.end_date == next_week
     assert req.type == "leave"
 
-    # Verify Sheets Sync
-    # Bolt may process handlers asynchronously, so we poll for the call
-    import time
-
-    for _ in range(20):
-        if mock_sheets.sync_request.call_count >= 1:
-            break
-        time.sleep(0.1)
-
-    mock_sheets.sync_request.assert_called_once()
+    mock_sheets.sync_request.assert_not_called()
 
 
 def test_modal_submission_past_date(client, mock_dynamodb, mock_signature_verifier):
@@ -243,6 +234,9 @@ def test_manager_approval_with_note(
             assert "Approved" in blocks_str
 
     assert found_employee_update, "Employee DM was not updated"
+
+    # Verify Sync to Sheets (Should happen on approval)
+    mock_sheets.sync_request.assert_called_once()
 
 
 def test_cancel_past_request_fails(
