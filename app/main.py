@@ -39,8 +39,8 @@ register_views(slack_app)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
+    # Start Socket Mode
     if settings.SLACK_APP_TOKEN:
-        # Start Socket Mode in background
         handler_socket = SocketModeHandler(slack_app, settings.SLACK_APP_TOKEN)
         from threading import Thread
 
@@ -59,10 +59,13 @@ async def lifespan(app: FastAPI):
 
 # Initialize FastAPI
 api = FastAPI(lifespan=lifespan)
-api.mount("/static", StaticFiles(directory="app/html/img"), name="static")
+api.mount("/static", StaticFiles(directory="app/html/static"), name="static")
 
 
 api.include_router(migration.router, prefix="/api", tags=["migration"])
+# api.include_router(auth.router, prefix="/api", tags=["auth"])
+# api.include_router(admin.router, prefix="/api", tags=["admin"])
+# api.include_router(admin_routes.router, tags=["admin-views"])
 
 handler = SlackRequestHandler(slack_app)
 
