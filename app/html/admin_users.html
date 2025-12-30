@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div
+    class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">User Management</h1>
+        <p class="text-slate-500 text-sm mt-1">Manage Users & Leave Balances</p>
+    </div>
+    <div>
+        <a href="/admin"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 border border-slate-200 bg-white shadow-sm hover:bg-slate-100 h-9 px-4 py-2 text-slate-900">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Add / Edit User Form -->
+<div class="rounded-xl border border-slate-200 bg-white text-slate-950 shadow-sm p-6">
+    <h2 class="text-lg font-semibold leading-none tracking-tight mb-6">Add / Update User</h2>
+
+    <form id="user-form" hx-post="/api/admin/users" hx-swap="none" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+                <label
+                    class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Slack
+                    ID</label>
+                <input type="text" name="slack_id" placeholder="U12345678" required
+                    class="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">Full Name</label>
+                <input type="text" name="full_name" placeholder="John Doe" required
+                    class="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">Leave Balance (Days)</label>
+                <input type="number" step="0.01" name="leave_balance" placeholder="12.0" required
+                    class="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="space-y-2 pt-6">
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="is_active" name="is_active"
+                        class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked>
+                    <label for="is_active"
+                        class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        Is Active User
+                    </label>
+                </div>
+                <p class="text-[0.8rem] text-slate-500">Inactive users are excluded from Check-in Analysis.</p>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-slate-100 mt-4">
+            <button type="button" id="btn-cancel-edit" onclick="resetForm()"
+                class="hidden inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 border border-slate-200 bg-white hover:bg-slate-100 h-10 px-4 py-2">
+                Cancel Edit
+            </button>
+            <button type="button" id="btn-delete-edit"
+                class="hidden inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 bg-rose-600 text-white hover:bg-rose-700 h-10 px-4 py-2 shadow-sm">
+                Delete User
+            </button>
+            <button type="submit"
+                class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:pointer-events-none disabled:opacity-50 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                Save User
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- User List -->
+<div class="rounded-xl border border-slate-200 bg-white text-slate-950 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-200 bg-slate-50/50">
+        <h3 class="text-lg font-semibold leading-none tracking-tight">Registered Users</h3>
+    </div>
+    <div class="relative w-full overflow-auto">
+        <table class="w-full caption-bottom text-sm text-left">
+            <thead class="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+                <tr>
+                    <th class="h-12 px-6 align-middle font-medium text-slate-500">Slack ID</th>
+                    <th class="h-12 px-6 align-middle font-medium text-slate-500">Full Name</th>
+                    <th class="h-12 px-6 align-middle font-medium text-slate-500">Leave Balance</th>
+                    <th class="h-12 px-6 align-middle font-medium text-slate-500">Status</th>
+                    <th class="h-12 px-6 align-middle font-medium text-slate-500 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="user-list" class="divide-y divide-slate-100">
+                <tr>
+                    <td colspan="5" class="p-8 text-center text-slate-500">
+                        <div class="flex flex-col items-center justify-center gap-2">
+                            <div
+                                class="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600">
+                            </div>
+                            <span>Loading users...</span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Function to fetch and render users
+    async function loadUsers() {
+        try {
+            const response = await fetch('/api/admin/users');
+            if (!response.ok) {
+                throw new Error(`${response.status} ${response.statusText}`);
+            }
+            const users = await response.json();
+
+            const tbody = document.getElementById('user-list');
+            tbody.innerHTML = '';
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500 italic">No users found.</td></tr>';
+                return;
+            }
+
+            users.forEach(user => {
+                const statusBadge = user.is_active
+                    ? '<span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Active</span>'
+                    : '<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-500/10">Inactive</span>';
+
+                const tr = document.createElement('tr');
+                tr.id = `row-${user.slack_id}`;
+                tr.className = "hover:bg-slate-50 transition-colors group";
+                tr.innerHTML = `
+                    <td class="px-6 py-4"><span class="font-mono text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">${user.slack_id}</span></td>
+                    <td class="px-6 py-4 font-medium text-slate-900">${user.full_name}</td>
+                    <td class="px-6 py-4 font-bold text-indigo-600">${user.leave_balance}</td>
+                    <td class="px-6 py-4">${statusBadge}</td>
+                    <td class="px-6 py-4 text-right">
+                            <div class="flex justify-end gap-2">
+                            <button class="text-sm font-medium text-indigo-600 hover:text-indigo-800 hover:underline" onclick="editUser('${user.slack_id}', '${user.full_name}', ${user.leave_balance}, ${user.is_active})">
+                                Edit
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            htmx.process(tbody);
+        } catch (e) {
+            document.getElementById('user-list').innerHTML = `<tr><td colspan="5" class="p-8 text-center text-rose-600 font-medium">Error: ${e.message}</td></tr>`;
+            console.error(e);
+        }
+    }
+
+    // Load users on start
+    loadUsers();
+
+    // Reload users after form submission
+    document.body.addEventListener('htmx:afterRequest', function (evt) {
+        if (evt.detail.elt.id === 'user-form' && evt.detail.successful) {
+            resetForm();
+            loadUsers();
+        }
+    });
+
+    function editUser(id, name, balance, isActive) {
+        // Populate form
+        const form = document.getElementById('user-form');
+        form.querySelector('[name=slack_id]').value = id;
+        form.querySelector('[name=full_name]').value = name;
+        form.querySelector('[name=leave_balance]').value = balance;
+        form.querySelector('[name=is_active]').checked = isActive;
+
+        // Show Cancel/Delete buttons
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        const delBtn = document.getElementById('btn-delete-edit');
+        delBtn.classList.remove('hidden');
+
+        // Bind Delete action
+        delBtn.onclick = function () {
+            if (confirm("Are you sure you want to delete this user?")) {
+                htmx.ajax('DELETE', `/api/admin/users/${id}`, { target: '#user-list', swap: 'innerHTML' })
+                    .then(() => { resetForm(); loadUsers(); });
+            }
+        };
+
+        // Highlight Row
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('bg-amber-50'));
+        const row = document.getElementById(`row-${id}`);
+        if (row) {
+            row.classList.add('bg-amber-50');
+        }
+
+        // Scroll to form
+        form.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('user-form').reset();
+        document.querySelector('[name=is_active]').checked = true;
+        document.querySelectorAll('tr').forEach(r => r.classList.remove('bg-amber-50'));
+        document.getElementById('btn-cancel-edit').classList.add('hidden');
+        document.getElementById('btn-delete-edit').classList.add('hidden');
+    }
+</script>
+{% endblock %}

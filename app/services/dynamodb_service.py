@@ -3,6 +3,7 @@ from typing import List, Optional
 
 import boto3
 from boto3.dynamodb.conditions import Attr, Key
+from botocore.exceptions import BotoCoreError, ClientError
 
 from ..core import settings
 from ..models import RequestModel
@@ -18,6 +19,43 @@ class DynamoDBService:
             endpoint_url=settings.DYNAMODB_ENDPOINT,
         )
         self.table = self.dynamodb.Table(settings.DYNAMODB_TABLE)
+
+    def test_connection(self, timeout: int = 10) -> bool:
+        """
+        Test connection to DynamoDB by describing the main table.
+        Returns True if successful, False otherwise.
+        """
+        import signal
+
+        def timeout_handler(signum, frame):
+            raise TimeoutError(f"Database connection timeout after {timeout} seconds")
+
+        try:
+            # Set timeout for connection test
+            signal.signal(signal.SIGALRM, timeout_handler)
+            signal.alarm(timeout)
+
+            # Try to describe the main table to verify connection
+            self.table.load()
+            # Also test user and checkin tables
+            self.get_user_table().load()
+            self.get_checkin_table().load()
+            self.get_config_table().load()
+
+            signal.alarm(0)  # Cancel the alarm
+            return True
+        except TimeoutError as e:
+            signal.alarm(0)
+            print(f"DynamoDB connection timeout: {e}")
+            return False
+        except (BotoCoreError, ClientError) as e:
+            signal.alarm(0)
+            print(f"DynamoDB connection failed: {e}")
+            return False
+        except Exception as e:
+            signal.alarm(0)
+            print(f"Unexpected error: {e}")
+            return False
 
     def create_request(self, request: RequestModel):
         item = request.to_dynamodb_item()
@@ -102,6 +140,21 @@ class DynamoDBService:
         )
         return len(response.get("Items", [])) > 0
 
+    def get_approved_requests(
+        self, user_id: str, start_date: str, end_date: str
+    ) -> List[dict]:
+        """
+        Fetch all APPROVED requests for a user that overlap with the given date range.
+        """
+        response = self.table.query(
+            IndexName="GSI_UserDate",
+            KeyConditionExpression=Key("created_by").eq(user_id)
+            & Key("start_date").lte(end_date),
+            FilterExpression=Attr("status").eq("approved")
+            & Attr("end_date").gte(start_date),
+        )
+        return response.get("Items", [])
+
     def get_next_ref_id(self) -> str:
         # Simple random generation or counter.
         # For a truly sequential ID in distributed system, we need a separate counter table.
@@ -120,4 +173,128 @@ class DynamoDBService:
                 ":s": sync_status,
                 ":u": datetime.utcnow().isoformat(),
             },
+        )
+
+    # --- User Management Methods ---
+    def get_user_table(self):
+        return self.dynamodb.Table(settings.DYNAMODB_USER_TABLE)
+
+    def create_user(self, user_model):
+        table = self.get_user_table()
+        table.put_item(Item=user_model.to_dynamodb_item())
+
+    def get_user(self, slack_id: str):
+        table = self.get_user_table()
+        response = table.get_item(Key={"slack_id": slack_id})
+        return response.get("Item")
+
+    def get_all_users(self):
+        table = self.get_user_table()
+        # Scan is expensive, but for < 100 users it's fine.
+        response = table.scan()
+        return response.get("Items", [])
+
+    def update_user(self, slack_id: str, updates: dict):
+        table = self.get_user_table()
+        update_expr = "set "
+        expr_attr_vals = {}
+        expr_attr_names = {}
+
+        parts = []
+        for k, v in updates.items():
+            parts.append(f"#{k} = :{k}")
+            expr_attr_names[f"#{k}"] = k
+            expr_attr_vals[f":{k}"] = v
+
+        if not parts:
+            return
+
+        update_expr += ", ".join(parts)
+
+        table.update_item(
+            Key={"slack_id": slack_id},
+            UpdateExpression=update_expr,
+            ExpressionAttributeNames=expr_attr_names,
+            ExpressionAttributeValues=expr_attr_vals,
+        )
+
+    def delete_user(self, slack_id: str):
+        table = self.get_user_table()
+        table.delete_item(Key={"slack_id": slack_id})
+
+    # --- Check-in Analysis Methods ---
+
+    def get_checkin_table(self):
+        return self.dynamodb.Table(settings.DYNAMODB_CHECKIN_TABLE)
+
+    def get_config_table(self):
+        return self.dynamodb.Table(settings.DYNAMODB_CONFIG_TABLE)
+
+    def batch_write_checkins(self, items: List[dict]):
+        """
+        Batch write check-in records.
+        """
+        table = self.get_checkin_table()
+        with table.batch_writer() as batch:
+            for item in items:
+                batch.put_item(Item=item)
+
+    def get_checkins(self, month: str) -> List[dict]:
+        """
+        Get all check-ins for a month.
+        PK = MONTH#{month} (e.g. MONTH#2024-01)
+        """
+        table = self.get_checkin_table()
+        response = table.query(KeyConditionExpression=Key("pk").eq(f"MONTH#{month}"))
+        return response.get("Items", [])
+
+    def delete_monthly_checkins(self, month: str):
+        """
+        Delete all check-ins for a given month.
+        Used before re-ingesting data to ensure a clean state.
+        """
+        checkins = self.get_checkins(month)
+        if not checkins:
+            return
+
+        table = self.get_checkin_table()
+        with table.batch_writer() as batch:
+            for item in checkins:
+                batch.delete_item(Key={"pk": item["pk"], "sk": item["sk"]})
+
+    def get_monthly_config(self, month: str) -> dict:
+        """
+        Get config for a month. PK = CONFIG#{month}
+        """
+        table = self.get_config_table()
+        response = table.get_item(Key={"pk": f"CONFIG#{month}"})
+        return response.get("Item", {})
+
+    def update_monthly_config(self, month: str, updates: dict):
+        """
+        Update holidays etc.
+        """
+        table = self.get_config_table()
+        update_expr = "set "
+        expr_attr_vals = {}
+        expr_attr_names = {}
+
+        parts = []
+        for k, v in updates.items():
+            parts.append(f"#{k} = :{k}")
+            expr_attr_names[f"#{k}"] = k
+            expr_attr_vals[f":{k}"] = v
+
+        # Always update updated_at
+        parts.append("#ua = :ua")
+        expr_attr_names["#ua"] = "updated_at"
+        expr_attr_vals[":ua"] = datetime.utcnow().isoformat()
+
+        update_expr += ", ".join(parts)
+
+        table.update_item(
+            Key={"pk": f"CONFIG#{month}"},
+            UpdateExpression=update_expr,
+            ExpressionAttributeNames=expr_attr_names,
+            ExpressionAttributeValues=expr_attr_vals,
         )
