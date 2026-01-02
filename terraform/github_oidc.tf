@@ -48,7 +48,9 @@ resource "aws_iam_policy" "github_actions_policy" {
         Action = [
           "apprunner:UpdateService",
           "apprunner:ListServices",
-          "apprunner:DescribeService"
+          "apprunner:DescribeService",
+          "apprunner:ResumeService",
+          "apprunner:PauseService"
         ]
         Resource = "*"
       },
