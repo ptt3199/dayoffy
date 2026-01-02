@@ -8,18 +8,18 @@ from app.handlers.views import handle_submission
 
 @pytest.fixture
 def mock_sheets_service():
-    with patch("app.handlers.actions.SheetsService") as mock:
-        yield mock
+    with patch("app.handlers.actions.SheetsService") as mock_sheets_actions:
+        yield mock_sheets_actions
 
 
 @pytest.fixture
 def mock_dynamodb_service():
+    # Patch where it is used, not where it is defined
     with (
-        patch("app.handlers.views.DynamoDBService") as mock_view_db,
-        patch("app.handlers.actions.DynamoDBService") as mock_action_db,
+        patch("app.handlers.views.DynamoDBService") as mock_db_views,
+        patch("app.handlers.actions.DynamoDBService") as mock_db_actions,
     ):
-        # Configure the mock to behave like a shared singleton/instance for the test context if needed
-        # Or just configure returns
+        # Create a single mock instance to be used by both
         mock_instance = MagicMock()
         mock_instance.get_next_ref_id.return_value = "OFF-TEST"
         mock_instance.check_overlap.return_value = False
@@ -35,32 +35,58 @@ def mock_dynamodb_service():
         }
         mock_instance.get_request.return_value = mock_request
 
-        mock_view_db.return_value = mock_instance
-        mock_action_db.return_value = mock_instance
+        # Assign the same mock instance to both patches
+        mock_db_views.return_value = mock_instance
+        mock_db_actions.return_value = mock_instance
+
         yield mock_instance
 
 
 @pytest.fixture
 def mock_slack_service():
     with (
-        patch("app.handlers.views.SlackService") as mock_view_slack,
-        patch("app.handlers.actions.SlackService") as mock_action_slack,
+        patch("app.handlers.views.SlackService") as mock_slack_views,
+        patch("app.handlers.actions.SlackService") as mock_slack_actions,
     ):
         mock_instance = MagicMock()
         mock_instance.send_dm.return_value = ("ts1", "ch1")
         mock_instance.post_to_channel.return_value = ("ts2", "ch2")
 
-        mock_view_slack.return_value = mock_instance
-        mock_action_slack.return_value = mock_instance
+        mock_slack_views.return_value = mock_instance
+        mock_slack_actions.return_value = mock_instance
+
         yield mock_instance
 
 
 @pytest.fixture
 def mock_block_builder():
     with (
-        patch("app.handlers.views.BlockBuilder") as mock_view_bb,
+        patch("app.handlers.views.BlockBuilder") as mock_bb_views,
+        patch("app.handlers.actions.BlockBuilder") as mock_bb_actions,
     ):
-        yield mock_view_bb
+        # Configure methods to return JSON-serializable mocks (dicts)
+        mock_bb_views.public_announcement.return_value = [
+            {"type": "section", "text": {"type": "mrkdwn", "text": "public"}}
+        ]
+        mock_bb_views.employee_confirmation.return_value = [
+            {"type": "section", "text": {"type": "mrkdwn", "text": "employee"}}
+        ]
+        mock_bb_views.manager_approval.return_value = [
+            {"type": "section", "text": {"type": "mrkdwn", "text": "manager"}}
+        ]
+
+        # Share configuration
+        mock_bb_actions.public_announcement.return_value = (
+            mock_bb_views.public_announcement.return_value
+        )
+        mock_bb_actions.employee_confirmation.return_value = (
+            mock_bb_views.employee_confirmation.return_value
+        )
+        mock_bb_actions.manager_approval.return_value = (
+            mock_bb_views.manager_approval.return_value
+        )
+
+        yield mock_bb_views  # Yield one, they are separate mocks but configured identically
 
 
 def test_sync_logic_flow(
@@ -77,12 +103,12 @@ def test_sync_logic_flow(
     client = MagicMock()
     logger = MagicMock()
 
-    # Mock view payload
+    # Mock view payload with future dates
     view = {
         "state": {
             "values": {
-                "start_date_block": {"start_date": {"selected_date": "2025-12-25"}},
-                "end_date_block": {"end_date": {"selected_date": "2025-12-26"}},
+                "start_date_block": {"start_date": {"selected_date": "2026-12-25"}},
+                "end_date_block": {"end_date": {"selected_date": "2026-12-26"}},
                 "reason_block": {"reason_input": {"value": "Test Sync"}},
             }
         },

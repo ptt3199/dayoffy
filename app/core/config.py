@@ -23,6 +23,15 @@ class Settings(BaseSettings):
         None  # None = use AWS, set to http://localhost:8000 for local
     )
     DYNAMODB_TABLE: str = "dayoffy_requests"
+    DYNAMODB_USER_TABLE: str = "dayoffy_users"
+    DYNAMODB_CHECKIN_TABLE: str = "dayoffy_checkins"
+    DYNAMODB_CONFIG_TABLE: str = "dayoffy_monthly_config"
+    DATABASE_CONNECTION_TIMEOUT: int = 10  # seconds
+    SKIP_DB_CONNECTION_CHECK: bool = (
+        False  # Skip database check on startup (useful for testing)
+    )
+
+    S3_BUCKET_NAME: str = "dayoffy-checkin-reports"
 
     GOOGLE_SHEETS_CREDENTIALS_JSON: Optional[str] = None
     GOOGLE_SHEET_ID: Optional[str] = None
@@ -31,6 +40,13 @@ class Settings(BaseSettings):
 
     SLACK_REPORT_CHANNEL_ID: Optional[str] = None
     SLACK_MANAGER_ID: Optional[str] = None
+
+    # Admin Auth
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD_HASH: Optional[str] = None  # SHA256 Hash
+    SECRET_KEY: str = "supersecretkeychangeinproduction"  # JWT Secret
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     ENVIRONMENT: str = "production"
 

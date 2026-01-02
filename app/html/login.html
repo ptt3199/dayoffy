@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Dayoffy Admin - Login{% endblock %}
+
+{% block content %}
+<div class="flex min-h-[80vh] items-center justify-center">
+    <div class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-black uppercase tracking-tighter text-slate-900">Dayoffy</h1>
+            <p class="text-sm font-medium text-indigo-600 font-mono mt-1">Admin Portal</p>
+        </div>
+
+        <form hx-post="/api/auth/login" hx-swap="none" class="space-y-4">
+            <div class="space-y-2">
+                <label
+                    class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Username</label>
+                <input type="text" name="username" required
+                    class="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">Password</label>
+                <div class="relative w-full">
+                    <input type="password" name="password" id="password" required
+                        class="flex h-10 w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-10">
+                    <button type="button" onclick="togglePassword()"
+                        class="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-slate-500 hover:text-slate-900">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="error-message" class="text-rose-600 text-xs font-semibold text-center min-h-[20px]"></div>
+
+            <button type="submit"
+                class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:pointer-events-none disabled:opacity-50 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 w-full shadow-sm">
+                Sign In
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePassword() {
+        const pwd = document.getElementById("password");
+        pwd.type = pwd.type === "password" ? "text" : "password";
+    }
+
+    document.body.addEventListener('htmx:responseError', function (evt) {
+        const errorDiv = document.getElementById("error-message");
+        try {
+            const resp = JSON.parse(evt.detail.xhr.response);
+            errorDiv.textContent = resp.detail || "Login failed";
+            // Simple shake animation via CSS class
+            errorDiv.parentElement.classList.add("animate-pulse");
+            setTimeout(() => errorDiv.parentElement.classList.remove("animate-pulse"), 500);
+        } catch (e) {
+            errorDiv.textContent = "Login failed";
+        }
+    });
+</script>
+{% endblock %}
