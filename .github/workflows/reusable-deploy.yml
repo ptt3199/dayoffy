@@ -40,18 +40,58 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Get Service ARN based on Name
+      - name: Get Service ARN and Status
         id: get-arn
         run: |
-          SERVICE_ARN=$(aws apprunner list-services --query "ServiceSummaryList[?ServiceName=='${{ inputs.service_name }}'].ServiceArn" --output text)
-          if [ -z "$SERVICE_ARN" ]; then
+          # Fetch both ARN and Status. AWS CLI text output is tab-separated for list queries with multiple fields
+          SERVICE_INFO=$(aws apprunner list-services --query "ServiceSummaryList[?ServiceName=='${{ inputs.service_name }}'].[ServiceArn, Status] | [0]" --output text)
+          
+          if [ "$SERVICE_INFO" == "None" ] || [ -z "$SERVICE_INFO" ]; then
             echo "::error::Service named ${{ inputs.service_name }} not found!"
             exit 1
           fi
+          
+          SERVICE_ARN=$(echo $SERVICE_INFO | awk '{print $1}')
+          SERVICE_STATUS=$(echo $SERVICE_INFO | awk '{print $2}')
+          
           echo "service_arn=$SERVICE_ARN" >> $GITHUB_OUTPUT
+          echo "initial_status=$SERVICE_STATUS" >> $GITHUB_OUTPUT
           echo "Found ARN: $SERVICE_ARN"
+          echo "Initial Status: $SERVICE_STATUS"
+
+      - name: Ensure Service is Running
+        if: steps.get-arn.outputs.initial_status == 'PAUSED'
+        run: |
+          SERVICE_ARN=${{ steps.get-arn.outputs.service_arn }}
+          echo "⚠️ Service is currently PAUSED. Requesting Resume..."
+          aws apprunner resume-service --service-arn $SERVICE_ARN
+          
+          echo "⏳ Waiting for service to become RUNNING..."
+          
+          # Wait loop
+          MAX_RETRIES=40
+          sleep_time=30
+          
+          for ((i=1; i<=MAX_RETRIES; i++)); do
+            STATUS=$(aws apprunner describe-service --service-arn $SERVICE_ARN --query "Service.Status" --output text)
+            echo "Attempt $i/$MAX_RETRIES: Status is $STATUS"
+            
+            if [ "$STATUS" == "RUNNING" ]; then
+              echo "✅ Service is successfully Resumed!"
+              break
+            fi
+            
+            # If failed or other terminal state?
+            if [[ "$STATUS" == *"FAILED"* ]]; then
+               echo "❌ Service Resume failed with status: $STATUS"
+               exit 1
+            fi
+            
+            sleep $sleep_time
+          done
 
       - name: Deploy to App Runner
+        id: deploy
         run: |
           # Construct the full image URI
           IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository }}:${{ inputs.image_tag }}
@@ -92,6 +132,14 @@ jobs:
           
           echo "❌ Timed out waiting for service stability."
           exit 1
+
+      - name: Restore Service State (Pause)
+        if: success() && steps.get-arn.outputs.initial_status == 'PAUSED'
+        run: |
+          SERVICE_ARN=${{ steps.get-arn.outputs.service_arn }}
+          echo "⏸️ Restoring Initial State: Pausing Service..."
+          aws apprunner pause-service --service-arn $SERVICE_ARN
+          echo "✅ Pause requested. Service will transition to PAUSED shortly."
           
       - name: Deployment Summary
         if: always()
