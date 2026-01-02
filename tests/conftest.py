@@ -8,6 +8,8 @@ from fastapi.testclient import TestClient
 os.environ["SLACK_BOT_TOKEN"] = "xoxb-test-token"
 os.environ["SLACK_SIGNING_SECRET"] = "test-signing-secret"
 os.environ["SLACK_COMMAND"] = "/dayoff"
+os.environ["ENVIRONMENT"] = "test"  # Skip database connection check
+os.environ["SKIP_DB_CONNECTION_CHECK"] = "true"  # Explicitly skip DB check
 
 
 # Patch WebClient.auth_test to succeed during App init

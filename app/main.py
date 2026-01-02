@@ -20,13 +20,16 @@ from .services.dynamodb_service import DynamoDBService
 
 logger = get_logger(__name__)
 
-# Test database connection before initializing the app
-logger.info("Testing DynamoDB connection...")
-_db = DynamoDBService()
-if not _db.test_connection(timeout=settings.DATABASE_CONNECTION_TIMEOUT):
-    logger.error("❌ Failed to connect to DynamoDB. Application cannot start.")
-    sys.exit(1)
-logger.info("✅ DynamoDB connection successful")
+# Test database connection before initializing the app (skip in test environment)
+if not settings.SKIP_DB_CONNECTION_CHECK and settings.ENVIRONMENT != "test":
+    logger.info("Testing DynamoDB connection...")
+    _db = DynamoDBService()
+    if not _db.test_connection(timeout=settings.DATABASE_CONNECTION_TIMEOUT):
+        logger.error("❌ Failed to connect to DynamoDB. Application cannot start.")
+        sys.exit(1)
+    logger.info("✅ DynamoDB connection successful")
+else:
+    logger.info("⏭️  Skipping database connection check (test environment)")
 
 # Create a logger for Slack Bolt - set to WARNING to reduce verbosity
 slack_logger = get_logger("slack_bolt", loglevel=logging.WARNING)

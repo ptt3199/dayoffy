@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     DYNAMODB_CHECKIN_TABLE: str = "dayoffy_checkins"
     DYNAMODB_CONFIG_TABLE: str = "dayoffy_monthly_config"
     DATABASE_CONNECTION_TIMEOUT: int = 10  # seconds
+    SKIP_DB_CONNECTION_CHECK: bool = (
+        False  # Skip database check on startup (useful for testing)
+    )
 
     S3_BUCKET_NAME: str = "dayoffy-checkin-reports"
 
