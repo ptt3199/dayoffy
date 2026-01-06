@@ -22,6 +22,8 @@ jobs:
     name: Test
     runs-on: self-hosted
     environment: ${{ inputs.environment_name }}
+    env:
+      VIRTUAL_ENV: ""
     
     steps:
       - name: Checkout code
@@ -34,7 +36,9 @@ jobs:
           python-version: ${{ inputs.python-version }}
       
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: |
+          uv sync --all-extras --dev
+          uv pip install -r requirements-tests.txt
       
       - name: Run tests
         env:
