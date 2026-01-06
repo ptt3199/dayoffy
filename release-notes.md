@@ -9,6 +9,10 @@
 * 👷 update dependabot. PR [#23](https://github.com/ptt3199/dayoffy/pull/23) by [@ptt3199](https://github.com/ptt3199).
 * :arrow_up: upgrade to python 3.13. PR [#22](https://github.com/ptt3199/dayoffy/pull/22) by [@ptt3199](https://github.com/ptt3199).
 
+### Refactors
+
+* Separate code and config repo . PR [#25](https://github.com/ptt3199/dayoffy/pull/25) by [@ptt3199](https://github.com/ptt3199).
+
 ### Dependencies
 
 * ⬆ Bump aws-actions/configure-aws-credentials from 4 to 5. PR [#18](https://github.com/ptt3199/dayoffy/pull/18) by [@dependabot[bot]](https://github.com/apps/dependabot).
