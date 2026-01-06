@@ -14,6 +14,13 @@ permissions:
   id-token: write
   contents: read
 
+env:
+  AWS_REGION: ap-southeast-1
+  ECR_REPOSITORY: dayoffy-repo
+  CONFIG_REPOSITORY: ptt3199/dayoffy-config
+  CONFIG_FILE_PATH: environments/staging/service.yaml
+  CONFIG_BASE_BRANCH: main
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,9 +42,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
         with:
-          role-to-assume: arn:aws:iam::460683868959:role/dayoffy-github-actions-role
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           role-session-name: GitHubActions-${{ github.run_id }}
-          aws-region: ap-southeast-1
+          aws-region: ${{ env.AWS_REGION }}
       
       - name: Login to Amazon ECR
         id: login-ecr
@@ -46,7 +53,7 @@ jobs:
       - name: Build and Push Docker Image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: dayoffy-repo
+          ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
           IMAGE_TAG: ${{ steps.tag.outputs.tag }}
         run: |
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
@@ -63,25 +70,26 @@ jobs:
       - name: Checkout config repo
         uses: actions/checkout@v4
         with:
-          repository: ptt3199/dayoffy-config
-          token: ${{ secrets.CONFIG_REPO_PAT }}
+          repository: ${{ env.CONFIG_REPOSITORY }}
+          token: ${{ secrets.GH_PAT }}
           path: config-repo
       
       - name: Update staging config
         env:
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
           SHORT_SHA: ${{ needs.build.outputs.short_sha }}
+          CONFIG_FILE: ${{ env.CONFIG_FILE_PATH }}
         run: |
           cd config-repo
           
           # Update image tag in staging config
-          sed -i "s/tag: .*/tag: \"$IMAGE_TAG\"/" environments/staging/service.yaml
+          sed -i "s/tag: .*/tag: \"$IMAGE_TAG\"/" $CONFIG_FILE
           
           # Commit and push
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.com"
           git checkout -b promote/staging-$SHORT_SHA
-          git add environments/staging/service.yaml
+          git add $CONFIG_FILE
           git commit -m "🚀 Promote staging to $IMAGE_TAG
           
           Source commit: ${{ github.sha }}
@@ -90,9 +98,10 @@ jobs:
       
       - name: Create Pull Request
         env:
-          GH_TOKEN: ${{ secrets.CONFIG_REPO_PAT }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
           SHORT_SHA: ${{ needs.build.outputs.short_sha }}
+          BASE_BRANCH: ${{ env.CONFIG_BASE_BRANCH }}
         run: |
           cd config-repo
           gh pr create \
@@ -113,6 +122,6 @@ jobs:
           - [x] Ready for deployment
           
           **Auto-merge:** This PR will auto-merge when checks pass." \
-            --base main \
+            --base $BASE_BRANCH \
             --head promote/staging-$SHORT_SHA \
             --label "staging,auto-deploy"
