@@ -8,3 +8,7 @@
 
 * 👷 update dependabot. PR [#23](https://github.com/ptt3199/dayoffy/pull/23) by [@ptt3199](https://github.com/ptt3199).
 * :arrow_up: upgrade to python 3.13. PR [#22](https://github.com/ptt3199/dayoffy/pull/22) by [@ptt3199](https://github.com/ptt3199).
+
+### Dependencies
+
+* ⬆ Bump actions/checkout from 4 to 6. PR [#20](https://github.com/ptt3199/dayoffy/pull/20) by [@dependabot[bot]](https://github.com/apps/dependabot).
