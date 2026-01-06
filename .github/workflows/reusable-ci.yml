@@ -20,10 +20,8 @@ on:
 jobs:
   test:
     name: Test
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: ${{ inputs.environment_name }}
-    env:
-      VIRTUAL_ENV: ""
     
     steps:
       - name: Checkout code
