@@ -11,6 +11,7 @@
 
 ### Refactors
 
+* :bug: fix test job failed. PR [#26](https://github.com/ptt3199/dayoffy/pull/26) by [@ptt3199](https://github.com/ptt3199).
 * Separate code and config repo . PR [#25](https://github.com/ptt3199/dayoffy/pull/25) by [@ptt3199](https://github.com/ptt3199).
 
 ### Dependencies
