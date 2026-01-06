@@ -24,7 +24,7 @@ jobs:
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
-          token: ${{ secrets.PRE_COMMIT }}
+          token: ${{ secrets.GH_PAT }}
       
       - name: Set up Python
         uses: actions/setup-python@v6
