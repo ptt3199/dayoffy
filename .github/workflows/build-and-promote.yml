@@ -101,7 +101,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
           SHORT_SHA: ${{ needs.build.outputs.short_sha }}
-          BASE_BRANCH: ${{ env.CONFIG_BASE_BRANCH }}
         run: |
           cd config-repo
           gh pr create \
@@ -122,6 +121,6 @@ jobs:
           - [x] Ready for deployment
           
           **Auto-merge:** This PR will auto-merge when checks pass." \
-            --base $BASE_BRANCH \
+            --base main \
             --head promote/staging-$SHORT_SHA \
             --label "staging,auto-deploy"
