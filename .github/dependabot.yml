@@ -4,13 +4,22 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     commit-message:
       prefix: ⬆
+    labels:
+      - dependencies
+      - github-actions
+    assignees:
+      - ptt3199
+
   # Python
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     commit-message:
       prefix: ⬆
+    assignees:
+      - ptt3199
+    open-pull-requests-limit: 5
