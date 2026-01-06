@@ -11,6 +11,7 @@
 
 ### Refactors
 
+* :bug: fix: delete branch if it already exist from previous failed runs. PR [#31](https://github.com/ptt3199/dayoffy/pull/31) by [@ptt3199](https://github.com/ptt3199).
 * fix update staging config step. PR [#30](https://github.com/ptt3199/dayoffy/pull/30) by [@ptt3199](https://github.com/ptt3199).
 * :construction_worker: use a united token. PR [#29](https://github.com/ptt3199/dayoffy/pull/29) by [@ptt3199](https://github.com/ptt3199).
 * :construction_worker: fix: duplicate lint and test in build and promo…. PR [#28](https://github.com/ptt3199/dayoffy/pull/28) by [@ptt3199](https://github.com/ptt3199).
