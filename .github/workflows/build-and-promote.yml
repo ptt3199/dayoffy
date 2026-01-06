@@ -88,6 +88,10 @@ jobs:
           # Commit and push
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.com"
+          
+          # Delete branch if it already exists (from previous failed runs)
+          git push origin --delete promote/staging-$SHORT_SHA 2>/dev/null || true
+          
           git checkout -b promote/staging-$SHORT_SHA
           git add $CONFIG_FILE
           git commit -m "🚀 Promote staging to $IMAGE_TAG
