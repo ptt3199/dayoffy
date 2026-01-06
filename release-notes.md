@@ -11,6 +11,7 @@
 
 ### Refactors
 
+* :construction_worker: fix: duplicate lint and test in build and promo…. PR [#28](https://github.com/ptt3199/dayoffy/pull/28) by [@ptt3199](https://github.com/ptt3199).
 * :bug: fix: workflow not self-triggered when change. PR [#27](https://github.com/ptt3199/dayoffy/pull/27) by [@ptt3199](https://github.com/ptt3199).
 * :bug: fix test job failed. PR [#26](https://github.com/ptt3199/dayoffy/pull/26) by [@ptt3199](https://github.com/ptt3199).
 * Separate code and config repo . PR [#25](https://github.com/ptt3199/dayoffy/pull/25) by [@ptt3199](https://github.com/ptt3199).
