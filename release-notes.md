@@ -11,6 +11,7 @@
 
 ### Refactors
 
+* fix update staging config step. PR [#30](https://github.com/ptt3199/dayoffy/pull/30) by [@ptt3199](https://github.com/ptt3199).
 * :construction_worker: use a united token. PR [#29](https://github.com/ptt3199/dayoffy/pull/29) by [@ptt3199](https://github.com/ptt3199).
 * :construction_worker: fix: duplicate lint and test in build and promo…. PR [#28](https://github.com/ptt3199/dayoffy/pull/28) by [@ptt3199](https://github.com/ptt3199).
 * :bug: fix: workflow not self-triggered when change. PR [#27](https://github.com/ptt3199/dayoffy/pull/27) by [@ptt3199](https://github.com/ptt3199).
