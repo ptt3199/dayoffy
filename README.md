@@ -16,7 +16,7 @@ Python, Slack Bolt, and DynamoDB.
 
 ## Architecture
 
-- **Backend**: Python 3.12, FastAPI, Slack Bolt.
+- **Backend**: Python 3.13, FastAPI, Slack Bolt.
 - **Database**: AWS DynamoDB (Single Table Design).
 - **Deployment**: Dockerized (compatible with AWS App Runner, ECS, etc.).
 - **Infrastructure**: Managed via Terraform.
