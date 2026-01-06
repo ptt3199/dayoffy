@@ -8,6 +8,7 @@ on:
       - 'Dockerfile'
       - 'pyproject.toml'
       - 'uv.lock'
+      - '.github/workflows/build-and-promote.yml'
 
 permissions:
   id-token: write
