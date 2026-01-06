@@ -14,12 +14,26 @@ Python, Slack Bolt, and DynamoDB.
 - **Business Logic**: Automated duration calculation, conflict checking, and
   history tracking.
 
-## Architecture
+## Architecture & GitOps
 
-- **Backend**: Python 3.12, FastAPI, Slack Bolt.
-- **Database**: AWS DynamoDB (Single Table Design).
-- **Deployment**: Dockerized (compatible with AWS App Runner, ECS, etc.).
-- **Infrastructure**: Managed via Terraform.
+This project follows **GitOps** principles for deployment, separating application code from environment configuration.
+
+- **Repos**:
+  - `dayoffy` (This Repo): Application source code, tests, and CI/CD for building images.
+  - `dayoffy-config`: Environment-specific configurations (Staging, Production) and deployment workflows.
+- **Backend**: Python 3.13, FastAPI, Slack Bolt.
+- **Database**: AWS DynamoDB.
+- **Infrastructure**: Managed via Terraform (housed in `dayoffy-config`).
+
+## CI/CD Flow
+
+Every push to the `main` branch triggers the following GitOps flow:
+
+1. **Build & Push**: GitHub Actions runs tests, builds a Docker image, and pushes it to Amazon ECR.
+2. **Promote**: The workflow automatically creates a Pull Request in the `dayoffy-config` repository with the new image tag.
+3. **Deploy**:
+   - **Staging**: Merging the PR in the config repo triggers an automatic deployment to AWS App Runner.
+   - **Production**: Promotion to production is handled via a script in the config repo and requires manual approval.
 
 ## Quick Start (Local)
 
@@ -63,14 +77,9 @@ uv run pytest tests
 
 ```
 .
-├── app/                 # Application Source
-│   ├── core/            # Config
-│   ├── handlers/        # Slack Logic (Commands, Actions, Views)
-│   ├── models/          # Pydantic & DB Models
-│   ├── services/        # External Services (Slack, DynamoDB, Sheets)
-│   └── ui/              # Block Kit Builders
+├── app/                 # Application Source (Python, Bolt)
 ├── docs/                # Documentation
-├── terraform/           # Infrastructure as Code
+├── .github/workflows/   # CI/CD Workflows (GitOps Build & Promote)
 ├── tests/               # Unit and Integration Tests
 └── scripts/             # Utility Scripts
 ```

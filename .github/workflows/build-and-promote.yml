@@ -1,0 +1,137 @@
+name: Build and Promote
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'Dockerfile'
+      - 'pyproject.toml'
+      - 'uv.lock'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      
+      - name: Install uv
+        run: pip install uv
+      
+      - name: Run tests
+        run: uv run pytest
+      
+      - name: Run linting
+        run: uv run ruff check .
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+      short_sha: ${{ steps.tag.outputs.short_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Generate Image Tag
+        id: tag
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          DATE=$(date +'%Y%m%d')
+          TAG="${DATE}-${SHORT_SHA}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "short_sha=$SHORT_SHA" >> $GITHUB_OUTPUT
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::460683868959:role/dayoffy-github-actions-role
+          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-region: ap-southeast-1
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      
+      - name: Build and Push Docker Image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: dayoffy-repo
+          IMAGE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          
+          # Also tag as latest
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+  promote-to-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout config repo
+        uses: actions/checkout@v4
+        with:
+          repository: ptt3199/dayoffy-config
+          token: ${{ secrets.CONFIG_REPO_PAT }}
+          path: config-repo
+      
+      - name: Update staging config
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          SHORT_SHA: ${{ needs.build.outputs.short_sha }}
+        run: |
+          cd config-repo
+          
+          # Update image tag in staging config
+          sed -i "s/tag: .*/tag: \"$IMAGE_TAG\"/" environments/staging/service.yaml
+          
+          # Commit and push
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git checkout -b promote/staging-$SHORT_SHA
+          git add environments/staging/service.yaml
+          git commit -m "🚀 Promote staging to $IMAGE_TAG
+          
+          Source commit: ${{ github.sha }}
+          Triggered by: ${{ github.actor }}"
+          git push origin promote/staging-$SHORT_SHA
+      
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.CONFIG_REPO_PAT }}
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          SHORT_SHA: ${{ needs.build.outputs.short_sha }}
+        run: |
+          cd config-repo
+          gh pr create \
+            --title "🚀 Deploy $IMAGE_TAG to Staging" \
+            --body "## Deployment Request
+          
+          **Environment:** Staging
+          **Image Tag:** \`$IMAGE_TAG\`
+          **Source Commit:** ${{ github.sha }}
+          **Triggered by:** @${{ github.actor }}
+          
+          ### Changes
+          - Update staging service to use image \`$IMAGE_TAG\`
+          
+          ### Verification
+          - [x] CI tests passed
+          - [x] Docker image built successfully
+          - [x] Ready for deployment
+          
+          **Auto-merge:** This PR will auto-merge when checks pass." \
+            --base main \
+            --head promote/staging-$SHORT_SHA \
+            --label "staging,auto-deploy"
