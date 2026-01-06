@@ -3,7 +3,6 @@ name: Release Prod
 on:
   release:
     types: [published]
-    branches: [main]
 
 permissions:
   id-token: write
