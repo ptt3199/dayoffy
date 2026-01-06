@@ -1,15 +1,36 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ['--maxkb=750']
+      - id: check-toml
+      - id: check-yaml
+        args:
+          - --unsafe
+        exclude: ^\.github/workflows/
+      - id: end-of-file-fixer
+        exclude: ^\.github/workflows/
+      - id: trailing-whitespace
+        exclude: ^\.github/workflows/
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+
   - repo: local
     hooks:
-      - id: ruff-check
+      - id: local-ruff-check
         name: ruff check
-        entry: uv run ruff check --fix
+        entry: ruff check --force-exclude --fix --exit-non-zero-on-fix
+        require_serial: true
         language: system
         types: [python]
-        require_serial: true
-      - id: ruff-format
+
+      - id: local-ruff-format
         name: ruff format
-        entry: uv run ruff format
+        entry: ruff format --force-exclude
+        require_serial: true
         language: system
         types: [python]
-        require_serial: true
