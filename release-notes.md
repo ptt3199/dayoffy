@@ -11,4 +11,5 @@
 
 ### Dependencies
 
+* ⬆ Bump astral-sh/setup-uv from 4 to 7. PR [#19](https://github.com/ptt3199/dayoffy/pull/19) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump actions/checkout from 4 to 6. PR [#20](https://github.com/ptt3199/dayoffy/pull/20) by [@dependabot[bot]](https://github.com/apps/dependabot).
