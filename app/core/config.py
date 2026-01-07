@@ -69,7 +69,7 @@ class Settings(BaseSettings):
                         logger.info(f"Setting {key}={value[:20]}...")
                         data[key] = value
                 except json.JSONDecodeError:
-                    pass  # Log warning?
+                    pass
                 logger.info("App config parsed successfully")
         return data
 

@@ -2,7 +2,7 @@ name: Build and Promote
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/workflow]
     paths:
       - 'app/**'
       - 'Dockerfile'
