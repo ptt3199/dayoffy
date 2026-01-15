@@ -28,7 +28,7 @@ jobs:
       image_tag: ${{ steps.tag.outputs.tag }}
       short_sha: ${{ steps.tag.outputs.short_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       
       - name: Generate Image Tag
         id: tag
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout config repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: ${{ env.CONFIG_REPOSITORY }}
           token: ${{ secrets.GH_PAT }}
