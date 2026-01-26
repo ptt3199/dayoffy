@@ -348,8 +348,8 @@ def test_sync_request_morning_half_day(mock_get_ss):
     # Run Sync
     SheetsService.sync_request(req_data)
 
-    # Verify: should update cell with -4
-    mock_target_sheet.update_cell.assert_called_with(6, 4, -4)
+    # Verify: should update cell with -4.0
+    mock_target_sheet.update_cell.assert_called_with(6, 4, -4.0)
 
 
 @patch("app.services.sheets_service.SheetsService.get_spreadsheet")
@@ -403,8 +403,8 @@ def test_sync_request_afternoon_half_day(mock_get_ss):
     # Run Sync
     SheetsService.sync_request(req_data)
 
-    # Verify: should update cell with -4
-    mock_target_sheet.update_cell.assert_called_with(7, 3, -4)
+    # Verify: should update cell with -4.0
+    mock_target_sheet.update_cell.assert_called_with(7, 3, -4.0)
 
 
 @patch("app.services.sheets_service.SheetsService.get_spreadsheet")
@@ -459,3 +459,112 @@ def test_sync_request_custom_3_5_hours(mock_get_ss):
 
     # Verify: should update cell with -3.5
     mock_target_sheet.update_cell.assert_called_with(8, 2, -3.5)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_legacy_morning_without_times(mock_get_ss):
+    """Test syncing a legacy morning half-day request without times field.
+    Should write -4 to the sheet (fallback behavior)."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Eve", "UC-05", "U666666"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 9
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "ID",
+        "2023-12-29",
+    ]
+
+    # Legacy Request Data: morning without times field
+    req_data = {
+        "id": "req-legacy-morning",
+        "created_by": "U666666",
+        "start_date": "2023-12-29",
+        "end_date": "2023-12-29",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "morning",
+            # No times field - legacy data
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -4 (fallback for legacy data)
+    mock_target_sheet.update_cell.assert_called_with(9, 3, -4)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_legacy_afternoon_without_times(mock_get_ss):
+    """Test syncing a legacy afternoon half-day request without times field.
+    Should write -4 to the sheet (fallback behavior)."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Frank", "UC-06", "U555555"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 10
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "2023-12-28",  # Thursday, not a weekend
+    ]
+
+    # Legacy Request Data: afternoon without times field
+    req_data = {
+        "id": "req-legacy-afternoon",
+        "created_by": "U555555",
+        "start_date": "2023-12-28",
+        "end_date": "2023-12-28",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "afternoon",
+            # No times field - legacy data
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -4 (fallback for legacy data)
+    mock_target_sheet.update_cell.assert_called_with(10, 2, -4)
