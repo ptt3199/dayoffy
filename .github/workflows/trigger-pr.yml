@@ -1,0 +1,40 @@
+name: TRIGGERED WHEN PULL-REQUEST EVENT
+
+on: 
+  pull_request:
+    branches: [ "main" ]
+    paths:
+    - 'app/**'
+    - 'tests/**'
+    - 'pyproject.toml'
+    - 'uv.lock'
+    - '.github/workflows/trigger-release.yml'
+
+jobs:
+    detect-changes:
+        runs-on: ubuntu-latest
+        outputs:
+            has-changes: ${{ steps.set-output.outputs.has-changes }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6
+              with: 
+                fetch-depth: 0
+            
+            - name: Detect changed files
+              id: set-output
+              run: |
+                # Get list of changed files
+                CHANGED_FILES=$(git diff --name-only ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }})
+                
+                # Check if there are relevant changes
+                if echo "$CHANGED_FILES" | grep -qE '^(app/|tests/|pyproject\.toml|uv\.lock|\.github/workflows/)'; then
+                  echo "has-changes=true" >> $GITHUB_OUTPUT
+                else
+                  echo "has-changes=false" >> $GITHUB_OUTPUT
+                fi
+    
+    job-ci:
+        needs: detect-changes
+        if: ${{ needs.detect-changes.outputs.has-changes == 'true' }}
+        uses: ptt3199/dayoffy-config/.github/workflows/job-ci.yml@main
