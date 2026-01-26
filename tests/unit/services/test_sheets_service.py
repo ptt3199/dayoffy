@@ -237,3 +237,225 @@ def test_sync_request_cross_month(mock_get_user_name, mock_get_spreadsheet):
     # Jan dates: cols 4, 5
     assert sheet_jan.update_cell.call_count == 2
     assert sheet_jan.update_cell.called is True
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_custom_2_hours(mock_get_ss):
+    """Test syncing a request for custom 2 hours (09:00 - 11:00).
+    Should write -2 to the sheet, not -8."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Alice", "UC-01", "U123456"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 5
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns (Row 2)
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "",
+        "",
+        "",
+        "2023-12-25",
+    ]
+
+    # Request Data with custom 2 hours (09:00 - 11:00)
+    req_data = {
+        "id": "req-custom-2h",
+        "created_by": "U123456",
+        "start_date": "2023-12-25",
+        "end_date": "2023-12-25",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "custom",
+            "times": {"start": "09:00", "end": "11:00"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -2, not -8
+    mock_target_sheet.update_cell.assert_called_with(5, 5, -2.0)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_morning_half_day(mock_get_ss):
+    """Test syncing a morning half-day request.
+    Should write -4 to the sheet."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Bob", "UC-02", "U999999"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 6
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "",
+        "",
+        "2023-12-26",
+    ]
+
+    # Request Data for morning (08:00 - 12:00)
+    req_data = {
+        "id": "req-morning",
+        "created_by": "U999999",
+        "start_date": "2023-12-26",
+        "end_date": "2023-12-26",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "morning",
+            "times": {"start": "08:00", "end": "12:00"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -4
+    mock_target_sheet.update_cell.assert_called_with(6, 4, -4)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_afternoon_half_day(mock_get_ss):
+    """Test syncing an afternoon half-day request.
+    Should write -4 to the sheet."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Charlie", "UC-03", "U888888"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 7
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "",
+        "2023-12-27",
+    ]
+
+    # Request Data for afternoon (13:00 - 17:00)
+    req_data = {
+        "id": "req-afternoon",
+        "created_by": "U888888",
+        "start_date": "2023-12-27",
+        "end_date": "2023-12-27",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "afternoon",
+            "times": {"start": "13:00", "end": "17:00"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -4
+    mock_target_sheet.update_cell.assert_called_with(7, 3, -4)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_custom_3_5_hours(mock_get_ss):
+    """Test syncing a custom 3.5 hours request (09:00 - 12:30).
+    Should write -3.5 to the sheet."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["David", "UC-04", "U777777"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 8
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "2023-12-28",
+    ]
+
+    # Request Data for custom 3.5 hours (09:00 - 12:30)
+    req_data = {
+        "id": "req-custom-3.5h",
+        "created_by": "U777777",
+        "start_date": "2023-12-28",
+        "end_date": "2023-12-28",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "custom",
+            "times": {"start": "09:00", "end": "12:30"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should update cell with -3.5
+    mock_target_sheet.update_cell.assert_called_with(8, 2, -3.5)
