@@ -568,3 +568,112 @@ def test_sync_request_legacy_afternoon_without_times(mock_get_ss):
 
     # Verify: should update cell with -4 (fallback for legacy data)
     mock_target_sheet.update_cell.assert_called_with(10, 2, -4)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_zero_duration_custom(mock_get_ss):
+    """Test syncing a request with zero duration (same start/end time).
+    Should fall back to -8 (full day default) and log a warning."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["George", "UC-07", "U444444"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 11
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "ID",
+        "2024-01-15",
+    ]
+
+    # Request Data with zero duration (09:00 - 09:00)
+    req_data = {
+        "id": "req-zero-duration",
+        "created_by": "U444444",
+        "start_date": "2024-01-15",
+        "end_date": "2024-01-15",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "custom",
+            "times": {"start": "09:00", "end": "09:00"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should fall back to -8 (full day default)
+    mock_target_sheet.update_cell.assert_called_with(11, 3, -8)
+
+
+@patch("app.services.sheets_service.SheetsService.get_spreadsheet")
+def test_sync_request_zero_duration_morning(mock_get_ss):
+    """Test syncing a morning request with zero duration.
+    Should fall back to -4 (morning half-day)."""
+    # Mock Spreadsheet and Worksheets
+    mock_ss = MagicMock()
+    mock_map_sheet = MagicMock()
+    mock_target_sheet = MagicMock()
+    mock_get_ss.return_value = mock_ss
+
+    # Mock sheets lookup
+    def get_sheet_side_effect(name):
+        if name == "Define category":
+            return mock_map_sheet
+        return mock_target_sheet
+
+    mock_ss.worksheet.side_effect = get_sheet_side_effect
+
+    # Mock user mapping
+    mock_map_sheet.get_values.return_value = [
+        ["Helen", "UC-08", "U333333"],
+    ]
+
+    # Mock find user
+    mock_cell = MagicMock()
+    mock_cell.row = 12
+    mock_target_sheet.find.return_value = mock_cell
+
+    # Mock date columns
+    mock_target_sheet.row_values.return_value = [
+        "User",
+        "2024-01-16",
+    ]
+
+    # Request Data with zero duration but morning type
+    req_data = {
+        "id": "req-zero-morning",
+        "created_by": "U333333",
+        "start_date": "2024-01-16",
+        "end_date": "2024-01-16",
+        "type": "leave",
+        "meta_data": {
+            "leave_type": "morning",
+            "times": {"start": "08:00", "end": "08:00"},
+        },
+    }
+
+    # Run Sync
+    SheetsService.sync_request(req_data)
+
+    # Verify: should fall back to -4 (morning half-day)
+    mock_target_sheet.update_cell.assert_called_with(12, 2, -4)
