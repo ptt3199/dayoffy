@@ -11,6 +11,7 @@
 
 ### Fixes
 
+* :bug: fix: temp fix for app deployment: disable apis. PR [#35](https://github.com/ptt3199/dayoffy/pull/35) by [@ptt3199](https://github.com/ptt3199).
 * :bug: fix: update leave request handling to support custom hours and adjust default values. PR [#34](https://github.com/ptt3199/dayoffy/pull/34) by [@thanh-phuongtan-tpv-mti](https://github.com/thanh-phuongtan-tpv-mti).
 
 ### Refactors
