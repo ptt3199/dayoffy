@@ -9,6 +9,10 @@
 * 👷 update dependabot. PR [#23](https://github.com/ptt3199/dayoffy/pull/23) by [@ptt3199](https://github.com/ptt3199).
 * :arrow_up: upgrade to python 3.13. PR [#22](https://github.com/ptt3199/dayoffy/pull/22) by [@ptt3199](https://github.com/ptt3199).
 
+### Fixes
+
+* :bug: fix: update leave request handling to support custom hours and adjust default values. PR [#34](https://github.com/ptt3199/dayoffy/pull/34) by [@thanh-phuongtan-tpv-mti](https://github.com/thanh-phuongtan-tpv-mti).
+
 ### Refactors
 
 * :bug: fix: delete branch if it already exist from previous failed runs. PR [#31](https://github.com/ptt3199/dayoffy/pull/31) by [@ptt3199](https://github.com/ptt3199).
