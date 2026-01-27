@@ -9,13 +9,14 @@ from slack_bolt import App
 from slack_bolt.adapter.fastapi import SlackRequestHandler
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
-from .api import admin, auth, migration
+# from .api import admin, auth, migration
 from .core import get_logger, settings
 from .handlers.actions import register_actions
 from .handlers.commands import handle_dayoff_command
 from .handlers.interactivity import register_interactivity
 from .handlers.views import register_views
-from .html import admin_routes
+
+# from .html import admin_routes
 from .services.dynamodb_service import DynamoDBService
 
 logger = get_logger(__name__)
@@ -76,10 +77,10 @@ api = FastAPI(lifespan=lifespan)
 api.mount("/static", StaticFiles(directory="app/html/static"), name="static")
 
 
-api.include_router(migration.router, prefix="/api", tags=["migration"])
-api.include_router(auth.router, prefix="/api", tags=["auth"])
-api.include_router(admin.router, prefix="/api", tags=["admin"])
-api.include_router(admin_routes.router, tags=["admin-views"])
+# api.include_router(migration.router, prefix="/api", tags=["migration"])
+# api.include_router(auth.router, prefix="/api", tags=["auth"])
+# api.include_router(admin.router, prefix="/api", tags=["admin"])
+# api.include_router(admin_routes.router, tags=["admin-views"])
 
 handler = SlackRequestHandler(slack_app)
 
