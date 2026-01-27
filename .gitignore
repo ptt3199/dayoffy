@@ -12,6 +12,12 @@ wheels/
 .env
 *.json
 
+# Testing & Coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
 # Terraform
 .terraform/
 *.tfstate

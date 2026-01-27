@@ -369,7 +369,7 @@ class SheetsService:
         bg_color = None
 
         if req_type == "leave":
-            val = -8
+            val = -8  # Default for full day
             meta = data.get("meta_data", {})
             leave_type = meta.get("leave_type")
 
@@ -379,10 +379,27 @@ class SheetsService:
 
             times = meta.get("times", {})
 
-            if leave_type == "hours" and times:
-                val = -1 * SheetsService._calculate_duration(
+            # Check for custom hours or any leave type with times specified
+            if times and times.get("start") and times.get("end"):
+                duration = SheetsService._calculate_duration(
                     times.get("start"), times.get("end")
                 )
+                if duration > 0:
+                    # Custom duration in hours (negative because it's leave)
+                    val = -1 * duration
+                else:
+                    # Invalid or zero-length duration; fall back to defaults
+                    logger.warning(
+                        "Invalid leave times detected; falling back to default duration. "
+                        "Type=%s, Meta=%s, Start=%s, End=%s",
+                        req_type,
+                        meta,
+                        times.get("start"),
+                        times.get("end"),
+                    )
+                    if leave_type in ["morning", "afternoon"]:
+                        val = -4
+                    # else keep existing default (-8 for full day)
             elif leave_type in ["morning", "afternoon"]:
                 val = -4
 
