@@ -6,6 +6,7 @@
 
 ### Features
 
+* :sparkles: feat: mass wfh update script for Tet holiday. PR [#36](https://github.com/ptt3199/dayoffy/pull/36) by [@ptt3199](https://github.com/ptt3199).
 * 👷 update dependabot. PR [#23](https://github.com/ptt3199/dayoffy/pull/23) by [@ptt3199](https://github.com/ptt3199).
 * :arrow_up: upgrade to python 3.13. PR [#22](https://github.com/ptt3199/dayoffy/pull/22) by [@ptt3199](https://github.com/ptt3199).
 
