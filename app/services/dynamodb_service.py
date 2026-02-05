@@ -175,6 +175,9 @@ class DynamoDBService:
             },
         )
 
+    def delete_request(self, request_id: str):
+        self.table.delete_item(Key={"id": request_id})
+
     # --- User Management Methods ---
     def get_user_table(self):
         return self.dynamodb.Table(settings.DYNAMODB_USER_TABLE)
