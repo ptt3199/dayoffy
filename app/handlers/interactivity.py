@@ -14,18 +14,18 @@ def register_interactivity(app: App):
             view_id=body["view"]["id"], hash=body["view"]["hash"], view=view
         )
 
-    @app.action("leave_type_changed")
-    def handle_leave_type(ack, body, client, action):
+    @app.action("duration_type_changed")
+    def handle_duration_type(ack, body, client, action):
         ack()
-        new_leave_type = action["selected_option"]["value"]
+        new_duration_type = action["selected_option"]["value"]
         # Extract existing state from metadata to preserve other fields if needed,
-        # but for simplicity we reset time_range when switching leave types
-        # Metadata format: request_type|leave_type|time_range
+        # but for simplicity we reset time_range when switching duration types
+        # Metadata format: request_type|duration_type|time_range
         metadata = body["view"]["private_metadata"].split("|")
         req_type = metadata[0]
 
         view = ModalBuilder.get_request_modal(
-            request_type=req_type, leave_type=new_leave_type
+            request_type=req_type, duration_type=new_duration_type
         )
         client.views_update(
             view_id=body["view"]["id"], hash=body["view"]["hash"], view=view
@@ -37,10 +37,10 @@ def register_interactivity(app: App):
         new_range = action["selected_option"]["value"]
         metadata = body["view"]["private_metadata"].split("|")
         req_type = metadata[0]
-        leave_type = metadata[1]
+        duration_type = metadata[1]
 
         view = ModalBuilder.get_request_modal(
-            request_type=req_type, leave_type=leave_type, time_range=new_range
+            request_type=req_type, duration_type=duration_type, time_range=new_range
         )
         client.views_update(
             view_id=body["view"]["id"], hash=body["view"]["hash"], view=view

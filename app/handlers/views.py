@@ -1,8 +1,10 @@
+from datetime import datetime
+
 from slack_bolt import App
 
 from app.core import validators
 from app.core.config import settings
-from app.models.request import RequestModel
+from app.models.request import RequestMetaData, RequestModel
 from app.services.dynamodb_service import DynamoDBService
 from app.services.slack_service import SlackService
 from app.ui.blocks import BlockBuilder
@@ -73,7 +75,7 @@ def handle_submission(ack, body, client, view, logger):
     # Metadata: request_type|leave_type|time_range
 
     req_type = metadata[0]
-    leave_type = metadata[1] if len(metadata) > 1 else "full_day"
+    duration_type = metadata[1] if len(metadata) > 1 else "full_day"
     time_range = metadata[2] if len(metadata) > 2 else "morning"
 
     # Initialize vars
@@ -84,52 +86,37 @@ def handle_submission(ack, body, client, view, logger):
     user_id = body["user"]["id"]
     errors = {}
 
-    # 1. Extract & Validate Data
-    if req_type == "leave":
-        if leave_type == "full_day":
-            start_date = values["start_date_block"]["start_date"]["selected_date"]
-            end_date = values["end_date_block"]["end_date"]["selected_date"]
+    # 1. Extract & Validate Data (Shared for both leave and wfh)
+    if duration_type == "full_day":
+        start_date = values["start_date_block"]["start_date"]["selected_date"]
+        end_date = values["end_date_block"]["end_date"]["selected_date"]
 
-            # Validation
-            # start_date and end_date are strings "YYYY-MM-DD" from datepicker
-            if err := validators.validate_future_dates(start_date):
-                errors["start_date_block"] = err
-            elif start_date > end_date:
-                errors["end_date_block"] = "End date must be after start date."
-
-        else:  # hours
-            date_val = values["leave_date_block"]["leave_date"]["selected_date"]
-            start_date = date_val
-            end_date = date_val
-
-            if err := validators.validate_future_dates(start_date):
-                errors["leave_date_block"] = err
-
-            # Determine times
-            if time_range == "morning":
-                times = {"start": "08:00", "end": "12:00"}
-            elif time_range == "afternoon":
-                times = {"start": "13:00", "end": "17:00"}
-            elif time_range == "custom":
-                t_start = values["start_time_block"]["start_time"]["selected_time"]
-                t_end = values["end_time_block"]["end_time"]["selected_time"]
-
-                if err := validators.validate_time_range(t_start, t_end):
-                    errors["end_time_block"] = err
-                    if "End time" not in err and "within" not in err:
-                        # Try to attribute correctly or just put on end_time_block
-                        pass
-
-                times = {"start": t_start, "end": t_end}
-
-    elif req_type == "wfh":
-        start_date = values["wfh_start_date_block"]["wfh_start_date"]["selected_date"]
-        end_date = values["wfh_end_date_block"]["wfh_end_date"]["selected_date"]
+        # Validation
+        if err := validators.validate_future_dates(start_date):
+            errors["start_date_block"] = err
+        elif start_date > end_date:
+            errors["end_date_block"] = "End date must be after start date."
+    else:  # hours
+        date_val = values["date_block"]["datepicker_action"]["selected_date"]
+        start_date = date_val
+        end_date = date_val
 
         if err := validators.validate_future_dates(start_date):
-            errors["wfh_start_date_block"] = err
-        elif start_date > end_date:
-            errors["wfh_end_date_block"] = "End date must be after start date"
+            errors["date_block"] = err
+
+        # Determine times
+        if time_range == "morning":
+            times = {"start": "08:00", "end": "12:00"}
+        elif time_range == "afternoon":
+            times = {"start": "13:00", "end": "17:00"}
+        elif time_range == "custom":
+            t_start = values["start_time_block"]["start_time"]["selected_time"]
+            t_end = values["end_time_block"]["end_time"]["selected_time"]
+
+            if err := validators.validate_time_range(t_start, t_end):
+                errors["end_time_block"] = err
+
+            times = {"start": t_start, "end": t_end}
 
     if errors:
         ack(response_action="errors", errors=errors)
@@ -151,10 +138,19 @@ def handle_submission(ack, body, client, view, logger):
     # Calculate Duration
     total_days = 0.0
 
-    if req_type == "leave":
-        if leave_type == "full_day":
+    if duration_type == "full_day":
+        if req_type == "leave":
             total_days = validators.calculate_leave_days(start_date, end_date)
-        elif leave_type == "hours":
+        else:  # wfh
+            total_days = validators.calculate_wfh_days(start_date, end_date)
+    else:  # hours
+        # Check if this day should count (for WFH, Mon/Fri are 0)
+        day_count = 1.0
+        dt = datetime.strptime(start_date, "%Y-%m-%d")
+        if req_type == "wfh" and dt.weekday() in [0, 4]:
+            day_count = 0.0
+
+        if day_count > 0:
             if time_range in ["morning", "afternoon"]:
                 total_days = 0.5
             elif time_range == "custom":
@@ -163,23 +159,16 @@ def handle_submission(ack, body, client, view, logger):
                 h2, m2 = map(int, times["end"].split(":"))
                 duration_hours = (h2 + m2 / 60) - (h1 + m1 / 60)
                 total_days = 0.5 if duration_hours >= 4 else 0.0  # Policy logic
-    else:  # wfh
-        total_days = validators.calculate_wfh_days(start_date, end_date)
+        else:
+            total_days = 0.0
 
     ref_id = db.get_next_ref_id()
 
     # Prepare Meta Data
-    meta = {}
-    if req_type == "leave":
-        meta["leave_type"] = "full_day" if leave_type == "full_day" else time_range
-        # Map "hours" choice to specific metadata
-        if leave_type == "hours":
-            meta["leave_type"] = time_range  # morning, afternoon, custom
-    else:
-        meta["leave_type"] = "full_day"  # WFH usually full day
-
-    if times:
-        meta["times"] = times
+    meta = RequestMetaData(
+        times=times,
+        leave_type="full_day" if duration_type == "full_day" else time_range,
+    )
 
     try:
         new_req = RequestModel(
