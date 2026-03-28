@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from slack_bolt import Ack
 
 from ..core import settings, validators
-from ..models.request import RequestModel
+from ..models.request import RequestMetaData, RequestModel
 from ..services.dynamodb_service import DynamoDBService
 from ..ui.modals import ModalBuilder
 
@@ -140,7 +140,7 @@ def handle_dayoff_command(ack: Ack, body: dict, client, command):
         end_date=end_date,
         total_days=total_days,
         reason=reason,
-        meta_data={"leave_type": "full_day"},
+        meta_data=RequestMetaData(leave_type="full_day"),
     )
 
     # Validation / Overlap Check
